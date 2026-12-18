@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "optoeda"
+version = "0.1.0.dev0"
+description = "光电探测前端电路自动化设计助手"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "pydantic>=2,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+ui = ["streamlit>=1.33"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["optoeda*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

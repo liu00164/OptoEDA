@@ -5,12 +5,25 @@
 *.key
 *.p12
 *.pfx
+*.pem
+.streamlit/secrets.toml
 
 # Generated caches and local environments
 __pycache__/
 *.py[cod]
 .venv/
 node_modules/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+
+# Local engineering projects, CLI session data and generated artifacts
+/outputs/*
+!/outputs/README.md
 
 # OS metadata
 .DS_Store
