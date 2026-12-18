@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "components": {
+    "part1": {
+      "props": {
+        "Designator": "R1",
+        "Manufacturer Part": "0603WAF2203T5E",
+        "Supplier Part": "C22961",
+        "Value": "220kΩ"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "net": "RC_IN"
+        },
+        "2": {
+          "number": "2",
+          "net": "RC_OUT"
+        }
+      }
+    },
+    "part2": {
+      "props": {
+        "Designator": "C1",
+        "Manufacturer Part": "CL10C470JB8NNNC",
+        "Supplier Part": "C1671",
+        "Value": "47pF"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "net": "RC_IN"
+        },
+        "2": {
+          "number": "2",
+          "net": "RC_OUT"
+        }
+      }
+    }
+  }
+}
