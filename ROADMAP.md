@@ -1,6 +1,6 @@
 # OptoEDA 开发路线
 
-项目负责人于 2026-12-19 确认立项已通过，开始阶段 1 光电探测器计算。下表为原计划，实际进度及证据见[目标验收表](docs/acceptance.md)。每个阶段完成后更新文档、测试和[变更记录](CHANGELOG.md)，按真实改动及时提交并推送。
+项目负责人于 2026-12-19 确认立项已通过。阶段 1 的光电探测器计算已通过离线测试，阶段 2 尚未开始。下表为原计划，实际进度及证据见[目标验收表](docs/acceptance.md)。每个阶段完成后更新文档、测试和[变更记录](CHANGELOG.md)，按真实改动及时提交并推送。
 
 [赛事官网](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)列出的报名立项与作品提交截止日期均为 **2027-02-12**。按[官方 FAQ 第 02 项](https://oshwhub.com/article/article_lmhssouw)，等待审核期间可先测试 CLI，正式开发应在立项通过后开始。
 

@@ -1,6 +1,6 @@
 # 系统架构
 
-阶段 0 先验证 Python 工程和嘉立创EDA CLI 可以独立运行。下图描述计划中的模块协作。各模块按[路线图](../ROADMAP.md)逐步实现。
+阶段 0 已验证 Python 工程和嘉立创EDA CLI 可以独立运行。阶段 1 中，[单位入口](../src/optoeda/core/units.py)负责光功率区间和波长换算，[探测器计算](../src/optoeda/core/photodiode.py)仅接受 SI 数值和带来源、条件的采样点。[离线示例](../examples/photodiode.py)负责解析命令行与展示结果。下图描述按[路线图](../ROADMAP.md)逐步实现的模块协作。
 
 ```mermaid
 flowchart TD
