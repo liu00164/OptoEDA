@@ -68,6 +68,8 @@ $$
 
 手算仅用合成点。若 1500 nm、1600 nm 分别为 0.8、1.0 A/W，1550 nm 处 $t=0.5$，得 0.9 A/W。
 
+用十进制移位换算单位，使 1.6 µm 与 1600 nm 落在同一个浮点端点。由 F-02 得上限 $R_{\max}(\lambda)=q\lambda/(hc)$ 也是直线。若两个节点均合法，其凸组合在数学上必然满足上限。只对区间内部的计算结果消除向上舍入造成的超限，原始节点、直接反求效率的输入和查询范围均严格校验。
+
 ## F-05 PIN 光电二极管散粒噪声
 
 设光生电流与反偏暗电流的非负平均值为 $I_{\mathrm{ph}}$ 和 $I_D$（A）。在独立泊松到达、无内部倍增且频带内噪声近似为白噪声时，两个散粒噪声源的**方差**相加。按 [Hamamatsu《Si photodiodes》第 6 页式 (2-4) 至 (2-7)](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/si_pd_kspd9001e.pdf#page=6) 只取其中两项散粒噪声，除以噪声带宽得到单边功率谱密度 $S_i$（A²/Hz），开方得到幅度谱密度 $i_n$（A/√Hz）。
@@ -87,6 +89,19 @@ $$
 暗电流必须显式给定，零光下仍可能有暗电流噪声。求 RMS 时必须给出正的 ENBW。不能自动套用信号的 −3 dB 带宽，例如单位直流增益的一阶低通有 $B_{\mathrm{ENBW}}=(\pi/2)f_{-3\,\mathrm{dB}}$。本项不含并联电阻热噪声、运放噪声、光源强度噪声或雪崩倍增效应。
 
 独立手算假设 $I_{\mathrm{ph}}=0.9\,\mathrm{\mu A}$、$I_D=0.1\,\mathrm{\mu A}$，得到 $S_i=3.204353268\times10^{-25}\,\mathrm{A^2/Hz}$、$i_n\approx5.66070072340872\times10^{-13}\,\mathrm{A/\sqrt{Hz}}$。若 ENBW 为 1 MHz，乘以 $\sqrt{10^6}$ 后得到约 0.566070072341 nA RMS。
+
+## 阶段 1 实现与数值容差
+
+计算函数位于 [photodiode.py](../src/optoeda/core/photodiode.py)，常量取自 `scipy.constants`。输入单位在 [units.py](../src/optoeda/core/units.py) 转换。
+
+| 公式 | 接口 | 复核位置 |
+| --- | --- | --- |
+| F-01 | `photocurrent`、`responsivity` | [电流两端、零光与反求](../tests/test_photodiode.py) |
+| F-02 | `responsivity_from_qe`、`quantum_efficiency` | [独立参考数值、0 和 1、模型超界](../tests/test_photodiode.py) |
+| F-04 | `ResponsivityCurve.at` | [分段、节点及紧邻区间外的浮点数](../tests/test_responsivity_curve.py) |
+| F-05 | `shot_noise_density`、`shot_noise_rms` | [仅光生、仅暗电流、两者叠加及零电流](../tests/test_photodiode.py) |
+
+非零物理量手算对照采用相对容差 `1e-12`、绝对容差 `0`，给双精度运算及参考值舍入留出余量。默认绝对容差 `1e-12` 可能把算成零的微小噪声判为正确。零值和曲线节点直接比较，[换算测试](../tests/test_units.py)相对容差最多为 `1e-15`。这些容差只衡量数值一致性，器件公差和曲线采样误差需另行评估。
 
 ## 新增公式的记录要求
 

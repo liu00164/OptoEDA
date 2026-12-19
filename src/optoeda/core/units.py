@@ -1,5 +1,6 @@
 """校验探测器有效面上的入射光功率和真空波长，显式换算为 SI 单位。"""
 
+from decimal import Decimal, localcontext
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator, validate_call
@@ -7,14 +8,18 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator, validate_cal
 PowerUnit = Literal["W", "mW", "uW", "µW", "μW", "nW", "pW"]
 WavelengthUnit = Literal["m", "mm", "um", "µm", "μm", "nm"]
 
-# 用整数作除数，避免先对 1e-9 等比例因子舍入，导致端点波长误判越界。
-_PER_WATT = {
-    "W": 1, "mW": 10**3, "uW": 10**6, "µW": 10**6, "μW": 10**6,
-    "nW": 10**9, "pW": 10**12,
+_POWER_EXPONENT = {
+    "W": 0, "mW": -3, "uW": -6, "µW": -6, "μW": -6, "nW": -9, "pW": -12,
 }
-_PER_METRE = {
-    "m": 1, "mm": 10**3, "um": 10**6, "µm": 10**6, "μm": 10**6, "nm": 10**9,
+_WAVELENGTH_EXPONENT = {
+    "m": 0, "mm": -3, "um": -6, "µm": -6, "μm": -6, "nm": -9,
 }
+
+
+def _scale(value: float, exponent: int) -> float:
+    # 十进制移位后再舍入到 float，避免 1.6 µm 比 1600 nm 多一个浮点间隔。
+    with localcontext(prec=28):
+        return float(Decimal(str(value)).scaleb(exponent))
 
 
 class PowerRange(BaseModel):
@@ -39,14 +44,14 @@ class PowerRange(BaseModel):
 
     def watts(self) -> tuple[float, float]:
         """返回以 W 为单位的光功率下限和上限。"""
-        divisor = _PER_WATT[self.unit]
-        return self.minimum / divisor, self.maximum / divisor
+        exponent = _POWER_EXPONENT[self.unit]
+        return _scale(self.minimum, exponent), _scale(self.maximum, exponent)
 
 
 @validate_call(config=ConfigDict(strict=True, allow_inf_nan=False))
 def wavelength_to_m(value: Annotated[float, Field(gt=0)], unit: WavelengthUnit) -> float:
     """将正的真空波长换算为 m。"""
-    metres = value / _PER_METRE[unit]
+    metres = _scale(value, _WAVELENGTH_EXPONENT[unit])
     if metres == 0:
         raise ValueError("波长 value 换算为 m 后下溢为零")
     return metres
