@@ -1,5 +1,6 @@
 """F-06、F-07。用线性不等式筛选标称值，独立误差逐顶点检查。"""
 
+from decimal import Decimal
 from itertools import product
 from math import floor, isfinite, log10
 from typing import Literal, NamedTuple
@@ -92,6 +93,13 @@ def _finite(value: float) -> float:
     return value
 
 
+def _current(power: float, response: float) -> float:
+    """按阶段 1 校验，在十进制标称值恰好触及 E 系列边界时消除乘法舍入。"""
+    value = photocurrent(power, response)
+    rounded = float(Decimal(str(power)) * Decimal(str(response)))
+    return rounded if abs(rounded - value) <= 5e-16 * value else value
+
+
 def design_dc(x: DCDesignInput) -> DCResult:
     """同一角点计算零光、低光、高光。缺失直流项时明确降级为理想估算。"""
     amp, t = x.opamp, x.tolerance
@@ -104,20 +112,21 @@ def design_dc(x: DCDesignInput) -> DCResult:
     point = _Point(1, x.responsivity_a_per_w, x.dark_current_a or 0, amp.bias_a or 0,
                    amp.offset_v or 0, ref)
     corners = _corners(x, point)
-    dp = p2 - p1 if x.target == "span" else p2
-    imax = photocurrent(p2, point.s)
-    imin = photocurrent(p1, point.s)
+    span = float(Decimal(str(p2)) - Decimal(str(p1)))
+    dp = span if x.target == "span" else p2
+    imax = _current(p2, point.s)
+    imin = _current(p1, point.s)
     ideal = None
     if x.target == "absolute":
         if imax:
             r = (ref - x.target_v) / (d * imax)
             ideal = r if r > 0 else None
     elif dp:
-        ideal = x.target_v / photocurrent(dp, point.s)
+        ideal = x.target_v / _current(dp, point.s)
 
     def numerator(c: _Point, power: float) -> tuple[float, float]:
         e = c.ref + c.offset
-        current = d * (photocurrent(power, c.s) + c.dark) - c.bias
+        current = d * (_current(power, c.s) + c.dark) - c.bias
         return e, _finite(c.factor * (gs * (e - ref) - current))
 
     def bounds(points: list[_Point]) -> ResistanceRange:
@@ -139,7 +148,7 @@ def design_dc(x: DCDesignInput) -> DCResult:
         for c in points:
             slope = c.factor * a * gs
             if x.target != "absolute":
-                restrict(c.factor * photocurrent(dp, c.s) - x.target_v * slope,
+                restrict(c.factor * _current(dp, c.s) - x.target_v * slope,
                          x.target_v * (1 + a))
             if absolute:
                 for power in (0, p1, p2):
@@ -175,7 +184,7 @@ def design_dc(x: DCDesignInput) -> DCResult:
         gain = actual / den
         if gain <= 0:
             raise ValueError("直流增益下溢")
-        changes = tuple(gain * photocurrent(p, c.s) for p in (p1, p2, p2 - p1))
+        changes = tuple(gain * _current(p, c.s) for p in (p1, p2, span))
         if p2 and changes[1] == 0:
             raise ValueError("直流信号下溢")
         e, k = numerator(c, 0)

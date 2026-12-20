@@ -100,3 +100,7 @@ def test_table(series, count, top):
 def test_invalid(change):
     with pytest.raises(ValueError):
         design_dc(case(**change))
+
+def test_decimal_boundary():
+    assert design_dc(case(responsivity_a_per_w=.1, target_v=1)).rf_ohm == 1e6
+    assert design_dc(case(responsivity_a_per_w=.1, target_v=.9999999999999998)).rf_ohm == 910e3
