@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+plot = ["matplotlib>=3.9"]
 ui = ["streamlit>=1.33"]
 
 [tool.setuptools.packages.find]

@@ -2,7 +2,7 @@
 
 OptoEDA 是面向光电探测前端的电路设计助手项目，拟参加嘉立创EDA AI 驱动硬件开发工具生态热身赛的 AI Agent 赛道。目标是把波长、光功率、带宽、供电及输出要求转化为可复核的器件选择、跨阻放大器（TIA）设计、仿真、可编辑原理图和设计报告。
 
-**阶段 1 的 PIN 光电探测器计算已通过离线测试。** 可以从已知响应度或给定的光谱曲线求光生电流，换算外量子效率，并在给定暗电流和等效噪声带宽后估算散粒噪声。真实器件选型、TIA 计算、SPICE 仿真、AI Agent 和界面尚未实现。
+**阶段 2 已实现离线 TIA 理论设计与分析。** 可以从 PIN 响应度和入射功率设计反馈网络，检查摆幅、频率响应、稳定性与分源噪声，并在条件不满足时复算备选方案。见[接口说明](docs/tia-design.md)及[公式评审](docs/formulas.md)。案例使用合成器件参数。真实选型、SPICE、正式 TIA 工程、AI Agent、界面与实物均未验证。
 
 参赛话题　#嘉立创EDA AI生态热身赛
 
@@ -33,7 +33,35 @@ py -3.12 -m venv .venv
 | `examples/photodiode.py` | 给定 0.9 A/W 和 1–10 µW，得到光生电流 0.9–9 µA |
 | `examples/smoke.py` | 校验无量纲向量并输出 `norm([3, 4]) = 5.0` |
 | `examples/check_rc.py` | 使用真实网表的脱敏字段，输出 `RC check passed: R1 and C1, 4 pins, RC_IN and RC_OUT` |
-| `-m pytest -q` | 116 项离线测试通过，含 7 项 RC 故障反例。测试不会打开 EDA 客户端 |
+| `-m pytest -q` | 255 项离线测试通过，含 7 项 RC 故障反例。测试不会打开 EDA 客户端 |
+
+### 复算阶段 2 的 TIA
+
+第一个示例只需基本依赖。绘图另装 plot 可选依赖，需 Microsoft YaHei 或 Noto Sans CJK SC 等中文字体。每次运行均在 `outputs/` 下新建目录。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 examples/tia_design.py
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,plot]"
+.\.venv\Scripts\python.exe -X utf8 examples/tia_sweep.py
+```
+
+| 案例 | 复核重点 |
+| --- | --- |
+| A 理想直流 | 两种 2 V 基准分别给出 222.22、246.91 kΩ。按零光基线选 220 kΩ，两项各偏高 1% 时越限 |
+| B 合成模型 | 1550 nm、1–10 µW、单电源 5 V。有效反馈 0.6 pF，半功率带宽约 1.655 MHz，PM 约 65.91°，最低光功率下约 279.73 µV RMS |
+| C 单变量扫描 | 第二个示例输出 59 行、五张中文图及 JSON、CSV，9 行至少一项约束失败 |
+| D 异常输入 | 第一个示例同时输出 22 个反例，分别拒绝输入、指出设计失败或标明数据不足 |
+
+可在仓库根目录直接调用核心。传入自己的数据时保留来源和测试条件，完整输入示例见 [case_b](examples/tia_design.py)。结果字段使用 SI 单位。
+
+```python
+from optoeda.core.tia import design_tia
+from examples.tia_design import case_b
+
+result = design_tia(case_b())
+print(result.verdict, result.frequency.bandwidth_hz)
+print([(c.name, c.status, c.reason) for c in result.checks if c.status != "PASS"])
+```
 
 ### 复算阶段 1 的光电结果
 
@@ -89,6 +117,7 @@ py -3.12 -m venv .venv
 | 2026-12-17 | 初始化 Git 仓库，建立 `main` 分支并配置文件忽略规则 | 本次仅建立版本管理，未提交功能代码 |
 | 2026-12-18 | 完成 Python 骨架与 RC 工具验证 | 环境、器件编辑、严格 DRC、网表及反例测试。人工复核待完成 |
 | 2026-12-19 | 立项通过，完成阶段 1 计算与示例 | 公式手算、单位、曲线、散粒噪声及异常输入，116 项离线测试通过 |
+| 2026-12-20 | 完成阶段 2 理论设计和 A–D 验证 | 255 项离线测试通过，单独复核运行数据和中文图表 |
 
 ## 提交约定
 
