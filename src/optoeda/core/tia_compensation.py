@@ -5,6 +5,7 @@ from typing import Self
 
 from pydantic import NonNegativeFloat, PositiveFloat, model_validator, validate_call
 
+from .tia_frequency import SmallSignal, analyze_frequency
 from .tia_models import SIModel
 
 
@@ -91,3 +92,73 @@ def estimate(rf_ohm: PositiveFloat, cin_f: NonNegativeFloat, bandwidth_hz: Posit
         raise ValueError("GBW 初估超出浮点范围") from exc
     return Estimate(gbw_required_hz=required, bandwidth_hz=available, butterworth_f=cf,
                     cin_limit_f=limit, gbw_margin_hz=margin, warnings=tuple(warnings))
+
+
+class Trial(SIModel):
+    effective_f: NonNegativeFloat
+    bandwidth_hz: PositiveFloat
+    phase_margin_deg: float | None
+    peaking_db: NonNegativeFloat
+    stable: bool
+    meets_targets: bool | None
+
+
+class FeedbackResult(SIModel):
+    external_f: NonNegativeFloat
+    effective_f: NonNegativeFloat
+    parasitic_f: NonNegativeFloat
+    analytic: Trial | None
+    trials: tuple[Trial, ...]
+    feasible_external_f: tuple[float, ...]
+    effective_range_f: tuple[float, float] | None
+    warnings: tuple[str, ...]
+
+
+@validate_call(config={"strict": True, "allow_inf_nan": False})
+def select_feedback(model: SmallSignal, network: FeedbackNetwork, *,
+                    bandwidth_hz: PositiveFloat | None, phase_margin_deg: NonNegativeFloat | None,
+                    peaking_db: NonNegativeFloat | None) -> FeedbackResult:
+    """替换 model.cf_f。逐一求解可装配候选，固定外接值优先，冲突时保留诊断点。"""
+    cf = estimate(model.rf_ohm, model.cin_f, bandwidth_hz, model.gbw_hz).butterworth_f
+    warnings = []
+    targets = None not in (bandwidth_hz, phase_margin_deg, peaking_db)
+
+    def evaluate(total: float) -> Trial:
+        m = SmallSignal(**(model.model_dump() | {"cf_f": total}))
+        r = analyze_frequency(m, include_curve=False)
+        ok = None
+        if targets:
+            ok = (r.stable and r.phase_margin_deg is not None
+                  and r.phase_margin_deg >= phase_margin_deg
+                  and r.bandwidth_hz >= bandwidth_hz and r.peaking_db <= peaking_db)
+        return Trial(effective_f=total, bandwidth_hz=r.bandwidth_hz, peaking_db=r.peaking_db,
+                     stable=r.stable, phase_margin_deg=r.phase_margin_deg, meets_targets=ok)
+
+    parasitic = network.parasitic_f
+    analytic = evaluate(cf) if cf is not None else None
+    if cf is not None and cf < parasitic:
+        warnings.append("解析 Cf 低于反馈寄生，先检查不装电容的响应及寄生不确定度")
+    candidates = set(network.candidates_f)
+    if network.external_f is not None:
+        candidates.add(network.external_f)
+    if not candidates:
+        warnings.append("未给外接候选，仅分析不装电容的寄生工作点")
+    candidates.add(0.0)
+    trials = {ext: evaluate(ext + parasitic) for ext in sorted(candidates)}
+    passed = tuple(ext for ext, r in trials.items() if r.meets_targets)
+    if not targets:
+        warnings.append("缺少带宽、峰化或 PM 目标，不能判定补偿范围")
+    elif not passed:
+        warnings.append("已查候选均不能同时满足频响与稳定性要求，保留诊断点")
+    selected = network.external_f
+    if selected is None:
+        # 可行集合中优先靠近 Butterworth 估值，若无估值选最小外接值。
+        stable = tuple(ext for ext, r in trials.items() if r.stable)
+        selected = min(passed or stable or tuple(trials),
+                       key=lambda ext: abs(ext + parasitic - (cf or 0)))
+    return FeedbackResult(
+        external_f=selected, effective_f=selected + parasitic, parasitic_f=parasitic,
+        analytic=analytic, trials=tuple(trials.values()), feasible_external_f=passed,
+        effective_range_f=(passed[0] + parasitic, passed[-1] + parasitic) if passed else None,
+        warnings=tuple(warnings),
+    )
