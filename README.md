@@ -37,6 +37,8 @@ py -3.12 -m venv .venv
 
 ### 复算阶段 2 的 TIA
 
+[阶段 2 开发报告](docs/tia-validation.md)列出 A–D 的参数、实际结果、失效原因及验收记录。
+
 第一个示例只需基本依赖。绘图另装 plot 可选依赖，需 Microsoft YaHei 或 Noto Sans CJK SC 等中文字体。每次运行均在 `outputs/` 下新建目录。
 
 ```powershell

@@ -39,6 +39,16 @@ Python 3.12 为目标运行环境。Pydantic 负责校验数据边界，NumPy �
 3. **设计结果**包含可追溯的选型、计算值、选用标称值、约束检查及预期连接表。仿真和 EDA 使用同一版设计。更改标称值后重新计算相关指标，防止沿用旧波形或网表。
 4. **运行证据**按次写入 `outputs/` 的独立子目录。保留输入快照、工具版本、输出文件和检查结论。公开记录中剔除密钥、账号标识、本机路径及受限模型。
 
+## 阶段 2 实际调用关系
+
+外部工具只需传入 [TIADesignInput](../src/optoeda/core/tia_constraints.py) 或同结构 JSON 对象，调用 [design_tia](../src/optoeda/core/tia.py)。接口与缺参语义见 [TIA 设计说明](tia-design.md)。
+
+1. tia_models 复用 units 和 photodiode 校验单位、功率与可选波长。tia_dc 调用光生电流函数后解直流区间，复核标称和公差角点。
+2. tia_compensation 整理 Cin 与反馈支路，估算 GBW。每个外接候选以独立 SmallSignal 调用 tia_frequency，选定后再次求解并导出曲线。
+3. tia_noise 复用 shot_noise_density 和频域相量，给出最低光功率处的分源统计。tia_performance 用零光方差和光生方差斜率求两个端点、检测功率和动态范围。
+4. tia_constraints 统一判定，tia 对局部备选重走计算链。结果保存输入及模型，后续器件库提供附条件的数据，仿真层可读取选定阻容与模型假设。当前没有调用这些外部模块。
+5. examples/tia_design.py 和 examples/tia_sweep.py 负责文件和中文图表。核心层不读写目录、不联网、不导入 Matplotlib。
+
 ## 关键风险与处理
 
 | 风险 | 检查与处理 |
