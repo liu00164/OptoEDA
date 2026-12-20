@@ -122,7 +122,7 @@ def design_dc(x: DCDesignInput) -> DCResult:
             r = (ref - x.target_v) / (d * imax)
             ideal = r if r > 0 else None
     elif dp:
-        ideal = x.target_v / _current(dp, point.s)
+        ideal = float(Decimal(str(x.target_v)) / Decimal(str(_current(dp, point.s))))
 
     def numerator(c: _Point, power: float) -> tuple[float, float]:
         e = c.ref + c.offset
@@ -138,10 +138,12 @@ def design_dc(x: DCDesignInput) -> DCResult:
             nonlocal lo, hi, possible
             _finite(m)
             _finite(b)
-            if m > 0:
-                hi = _finite(b / m) if hi is None else min(hi, _finite(b / m))
-            elif m < 0:
-                lo = max(lo, _finite(b / m))
+            if m:
+                bound = _finite(float(Decimal(str(b)) / Decimal(str(m))))
+                if m > 0:
+                    hi = bound if hi is None else min(hi, bound)
+                else:
+                    lo = max(lo, bound)
             elif b < 0:
                 possible = False
 
@@ -184,8 +186,9 @@ def design_dc(x: DCDesignInput) -> DCResult:
         gain = actual / den
         if gain <= 0:
             raise ValueError("直流增益下溢")
-        changes = tuple(gain * _current(p, c.s) for p in (p1, p2, span))
-        if p2 and changes[1] == 0:
+        changes = tuple(float(Decimal(str(gain)) * Decimal(str(_current(p, c.s))))
+                        for p in (p1, p2, span))
+        if any(p and not v for p, v in zip((p1, p2, span), changes, strict=True)):
             raise ValueError("直流信号下溢")
         e, k = numerator(c, 0)
         zero = _finite((e + rf * k) / den)

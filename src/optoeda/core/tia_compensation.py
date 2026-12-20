@@ -135,7 +135,14 @@ def select_feedback(model: SmallSignal, network: FeedbackNetwork, *,
                      stable=r.stable, phase_margin_deg=r.phase_margin_deg, meets_targets=ok)
 
     parasitic = network.parasitic_f
-    analytic = evaluate(cf) if cf is not None else None
+    def attempt(total: float) -> Trial | None:
+        try:
+            return evaluate(total)
+        except ValueError as error:
+            warnings.append(f"未采用有效电容 {total:g} F，{error}")
+            return None
+
+    analytic = attempt(cf) if cf is not None else None
     if cf is not None and cf < parasitic:
         warnings.append("解析 Cf 低于反馈寄生，先检查不装电容的响应及寄生不确定度")
     candidates = set(network.candidates_f)
@@ -144,7 +151,10 @@ def select_feedback(model: SmallSignal, network: FeedbackNetwork, *,
     if not candidates:
         warnings.append("未给外接候选，仅分析不装电容的寄生工作点")
     candidates.add(0.0)
-    trials = {ext: evaluate(ext + parasitic) for ext in sorted(candidates)}
+    trials = {ext: trial for ext in sorted(candidates)
+              if (trial := attempt(ext + parasitic)) is not None}
+    if not trials or (network.external_f is not None and network.external_f not in trials):
+        raise ValueError("指定补偿或全部候选无法计算。" + "。".join(warnings))
     passed = tuple(ext for ext, r in trials.items() if r.meets_targets)
     if not targets:
         warnings.append("缺少带宽、峰化或 PM 目标，不能判定补偿范围")

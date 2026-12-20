@@ -23,3 +23,11 @@ select_feedback 会替换模型中的 cf_f，分别检查解析值、给定外�
 analyze_noise 在指定工作点计算单边谱、有限频带 ENBW 和逐源 RMS。对数网格分段后各段再分四份，以 Simpson 法积分，并在弱阻尼极点附近加密。integration_error_v 是粗细网格总 RMS 的差值绝对值，不是严格误差上界。各源收敛检查超出相对 1e-6 时标为部分估算。input_rms_a 先逐频折回再积分，dc_equivalent_rms_a 用总输出 RMS 除以直流跨阻。
 
 参考源密度不含独立偏置电阻。2π fH Rb Cdiff 不超过 0.01 是当前实现的保守筛查，仅检查差模电容耦合。纯白噪声拐点明确填 0。无穷并联电阻对应开路模型，不能用零欧或浮点无穷表示。已知贡献不足时仍输出已知谱并列出 missing。analyze_performance 以 [F-13](formulas.md) 的光散粒系数重算两个端点和检测门限。饱和后的线性外推、未收敛或缺参结果不能用于确认 SNR。
+
+## 统一入口与运放选型
+
+调用 optoeda.core.tia.design_tia(request) 即可。传入 TIADesignInput 或可序列化的 JSON 对象。可用 TIADesignInput.model_json_schema() 生成调用工具的输入规范，用 TIADesignResult.model_validate_json() 重新校验历史结果。字典数组和 Python 元组均支持，不接受把数值写成字符串。没有足够信息反求正电阻时可显式传入 rf_ohm 做诊断。
+
+checks 每行包含目标、实际、单位、余量、依据、原因和建议。gbw、cin、ac_drive 为近似或保守预算，越界发 WARNING；drive 单独检查直流电流硬约束。bias、offset、en、in 的 target 是允许上限，slew、drive 等为所需下限，足以反查候选参数需求。噪声分配固定其他贡献，其他源已超预算时直接报告负剩余方差。输出判据的优先次序为 FAIL、INSUFFICIENT_DATA、WARNING、PASS。warnings 另列适用条件和无有限 GM 等说明。无效输入抛出 ValueError（包括 Pydantic ValidationError），不构造假解。
+
+遇到不满足或初筛告警时，alternatives 列出能完成复算的局部方案。固定元件可解除，其他选项尝试减小 Rf、减小一项输入电容、增加 GBW 或降低运放输入噪声，并重新选择补偿。每项保留完整假设与增益、带宽、峰化、PM、输出噪声、SNR、动态范围和失败项。只有 PASS 表示在给定条件下符合全部判据。局部搜索失败不证明任何器件组合都不可行。传 alternatives=False 可关闭附加搜索。
