@@ -1,0 +1,227 @@
+{
+  "part": "ADA4528-1ARMZ",
+  "die": "ADA4528-1",
+  "kind": "quiet",
+  "maker": "Analog Devices",
+  "package": "MSOP-8 (RM-8)",
+  "pins": "p.7 图 4 和表 6，1/5/8 NIC，2 −IN，3 +IN，4 V−，6 OUT，7 V+。MSOP 无裸露焊盘。",
+  "identity": "p.24 Ordering Guide，−40 至 +125 °C。p.23 图 74 核对封装。p.1 Features 明示低噪声。据 p.4–5 表 3 的电压开环增益、差模输入阻抗和 GBP 推定电压反馈。p.19 说明采用斩波技术。",
+  "product": "https://www.analog.com/en/products/ada4528-1.html",
+  "sheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4528-1_4528-2.pdf",
+  "document": "Analog Devices ADA4528-1/ADA4528-2，Rev. F，2017-08",
+  "checked": "2026-12-24",
+  "model": "产品页 SPICE Model 栏列出 ADA4528 宏模型，https://www.analog.com/media/en/simulation-models/spice-models/ada4528.cir 跳转到 ADI 许可页，外部分发受限。未接受条款或下载，版本、子电路端序、封装覆盖及 ngspice 兼容性未核实。",
+  "notes": [
+    "p.4 表 3 的 10 kΩ 接 VCM 时 VOL 5 mV typ、10 mV max，VOH 4.995 V typ、4.99 V min。对地负载线性摆幅及驱动待核。差模输入阻抗 190 kΩ typ 和斩波过程未纳入单极点模型。",
+    "p.10 图 17 在 5 V、VCM=VS/2 示同相偏流为正、反相为负。表 3 的 IB 仍按幅值记录。失调方向未确认。",
+    "p.5 表 3 的 UGC 4 MHz、G=+1 闭环半功率带宽 6.5 MHz 与 G=+100 下 GBP 3.4 MHz 不能互换。p.16 图 54–55 的噪声谱仅在 G=+100，p.19 讨论斩波抑制 1/f。两类拐点均未以数值录入，全频带噪声待核。"
+  ],
+  "feedback": "voltage",
+  "params": {
+    "supply_min": {
+      "value": 2.2,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.1 Features",
+      "conditions": "单电源工作下限"
+    },
+    "supply_max": {
+      "value": 5.5,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.1 Features",
+      "conditions": "单电源工作上限"
+    },
+    "cm_low": {
+      "value": 0,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.4 表 3 Input Voltage Range",
+      "conditions": "共模下限，下轨为 0 V。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "cm_high": {
+      "value": 5,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.4 表 3 Input Voltage Range",
+      "conditions": "共模上限，上轨为 5 V。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "swing_low": {
+      "value": 0.1,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.4 表 3 Open-Loop Gain",
+      "conditions": "VO=0.1–4.9 V。该行未写负载接法。取开环增益测试窗口下界，仅供线性范围参考。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000
+    },
+    "swing_high": {
+      "value": 4.9,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.4 表 3 Open-Loop Gain",
+      "conditions": "VO=0.1–4.9 V。该行未写负载接法。取开环增益测试窗口上界，仅供线性范围参考。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000
+    },
+    "aol": {
+      "value": 139,
+      "unit": "dB",
+      "grade": "typ",
+      "ref": "p.4 表 3 Open-Loop Gain",
+      "conditions": "VO=0.1–4.9 V。该行未写负载接法。同条件最小 127 dB。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000
+    },
+    "gbw": {
+      "value": 3.4,
+      "unit": "MHz",
+      "grade": "typ",
+      "ref": "p.5 表 3 GBP",
+      "conditions": "AV=+100，VIN=10 mV p-p，CL=100 pF，负载接法未写。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000
+    },
+    "unity_freq": {
+      "value": 4,
+      "unit": "MHz",
+      "grade": "typ",
+      "ref": "p.5 表 3 UGC",
+      "conditions": "AV=+1，VIN=10 mV p-p，CL=100 pF。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000
+    },
+    "min_gain": {
+      "value": 1,
+      "unit": "V/V",
+      "grade": "rated",
+      "ref": "p.1 Features",
+      "conditions": "单位增益稳定。须另核实际容性负载、补偿和相位裕度。"
+    },
+    "cdiff": {
+      "value": 16.5,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.4 表 3 Input Capacitance",
+      "conditions": "差模，未列测试频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "ccm": {
+      "value": 33,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.4 表 3 Input Capacitance",
+      "conditions": "共模，未列测试频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "bias": {
+      "value": 90,
+      "unit": "pA",
+      "grade": "typ",
+      "ref": "p.4 表 3 Input Bias Current",
+      "conditions": "ADA4528-1 的 IB 幅值。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "bias_max": {
+      "value": 200,
+      "unit": "pA",
+      "grade": "max",
+      "ref": "p.4 表 3 Input Bias Current",
+      "conditions": "ADA4528-1 的 IB 幅值。单边上限。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "offset": {
+      "value": 0.3,
+      "unit": "uV",
+      "grade": "typ",
+      "ref": "p.4 表 3 Offset Voltage",
+      "conditions": "VCM=0–5 V，幅值。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "offset_max": {
+      "value": 2.5,
+      "unit": "uV",
+      "grade": "max",
+      "ref": "p.4 表 3 Offset Voltage",
+      "conditions": "VCM=0–5 V，幅值。单边上限。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "slew": {
+      "value": 0.5,
+      "unit": "V/us",
+      "grade": "typ",
+      "ref": "p.5 表 3 Slew Rate",
+      "conditions": "AV=+1，CL=100 pF。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000
+    },
+    "short_current": {
+      "value": 40,
+      "unit": "mA",
+      "grade": "typ",
+      "ref": "p.4 表 3 Short-Circuit Current",
+      "conditions": "ISC=±40 mA，取短路幅值。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "en": {
+      "value": 5.9,
+      "unit": "nV/sqrtHz",
+      "grade": "typ",
+      "ref": "p.5 表 3 Voltage Noise Density",
+      "conditions": "AV=+100，1 kHz。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "freq_hz": 1000
+    },
+    "in_noise": {
+      "value": 0.5,
+      "unit": "pA/sqrtHz",
+      "grade": "typ",
+      "ref": "p.5 表 3 Current Noise Density",
+      "conditions": "AV=+100，1 kHz。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "freq_hz": 1000
+    },
+    "en_pp": {
+      "value": 99,
+      "unit": "nV",
+      "grade": "typ",
+      "ref": "p.5 表 3 Voltage Noise",
+      "conditions": "0.1–10 Hz，峰峰值。AV=+100。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    }
+  }
+}

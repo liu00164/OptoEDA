@@ -1,0 +1,200 @@
+{
+  "part": "ADA4805-1ARJZ-R7",
+  "die": "ADA4805-1",
+  "kind": "quiet",
+  "maker": "Analog Devices",
+  "package": "SOT-23-6 (RJ-6)",
+  "pins": "p.8 图 5 和表 7，1 OUT，2 −VS，3 +IN，4 −IN，5 SHUTDOWN（低有效），6 +VS。",
+  "identity": "p.25 Ordering Guide，−40 至 +125 °C。p.24 图 65 核对封装。p.1 Features 明示低噪声。p.1 General Description 明确为高速电压反馈。本库按低噪声统计一次。",
+  "product": "https://www.analog.com/en/products/ada4805-1.html",
+  "sheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADA4805-1_4805-2.pdf",
+  "document": "Analog Devices ADA4805-1/ADA4805-2，Rev. B，2014-12",
+  "checked": "2026-12-24",
+  "model": "产品页 SPICE Model 栏列出 ADA4805 宏模型，https://www.analog.com/media/en/simulation-models/spice-models/ADA4805.cir 跳转到 ADI 许可页，外部分发受限。未接受条款或下载，版本、子电路端序、封装覆盖及 ngspice 兼容性未核实。",
+  "notes": [
+    "p.4 表 3 的 G=+1、RF=0 Ω、VOUT=20 mV p-p 闭环半功率带宽为 105 MHz，VOUT=2 V p-p 降至 35 MHz。无对应 GBP 和独立单位增益交越数据。输入电容仅写 1 pF，未明确差模、共模或合计，暂不映射。",
+    "p.5 表 3 列出接中点 2 kΩ 输出范围 0.02–4.98 V、短路灌/拉电流 73/63 mA typ，均不能证明对地负载线性驱动。5 脚使能条件为高于 1.9 V。p.11 图 14 示容性负载下峰化风险。",
+    "p.13 图 28 与图 31 的偏流符号表示不一致。保留 p.4 表 3 原始幅值，不推定反相端电流或失调方向。p.4 表 3 的 0.1–10 Hz 电压噪声为 54 nV RMS，未给电流噪声拐点或全频谱。"
+  ],
+  "feedback": "voltage",
+  "params": {
+    "supply_min": {
+      "value": 2.7,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.5 表 3 Operating Range",
+      "conditions": "单电源工作下限"
+    },
+    "supply_max": {
+      "value": 10,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.5 表 3 Operating Range",
+      "conditions": "单电源工作上限"
+    },
+    "cm_low": {
+      "value": -0.1,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.4 表 3 Input Common-Mode Voltage Range",
+      "conditions": "共模下限，下轨为 0 V。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "cm_high": {
+      "value": 4,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.4 表 3 Input Common-Mode Voltage Range",
+      "conditions": "共模上限，上轨为 5 V。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "swing_low": {
+      "value": 1.25,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.4 表 3 Open-Loop Gain",
+      "conditions": "VO=1.25–3.75 V。负载接中点。取开环增益测试窗口下界，仅供线性范围参考。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "swing_high": {
+      "value": 3.75,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.4 表 3 Open-Loop Gain",
+      "conditions": "VO=1.25–3.75 V。负载接中点。取开环增益测试窗口上界，仅供线性范围参考。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "aol": {
+      "value": 109,
+      "unit": "dB",
+      "grade": "typ",
+      "ref": "p.4 表 3 Open-Loop Gain",
+      "conditions": "VO=1.25–3.75 V。负载接中点。同条件最小 105 dB。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "min_gain": {
+      "value": 1,
+      "unit": "V/V",
+      "grade": "rated",
+      "ref": "p.18 Theory of Operation",
+      "conditions": "单位增益稳定。须另核实际容性负载、补偿和相位裕度。"
+    },
+    "bias": {
+      "value": 470,
+      "unit": "nA",
+      "grade": "typ",
+      "ref": "p.4 表 3 Input Bias Current",
+      "conditions": "ADA4805-1 的 IB 幅值。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "bias_max": {
+      "value": 720,
+      "unit": "nA",
+      "grade": "max",
+      "ref": "p.4 表 3 Input Bias Current",
+      "conditions": "ADA4805-1 的 IB 幅值。单边上限。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "offset": {
+      "value": 9,
+      "unit": "uV",
+      "grade": "typ",
+      "ref": "p.4 表 3 Offset Voltage",
+      "conditions": "未给固定方向。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "offset_max": {
+      "value": 125,
+      "unit": "uV",
+      "grade": "max",
+      "ref": "p.4 表 3 Offset Voltage",
+      "conditions": "未给固定方向。单边上限。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "slew": {
+      "value": 160,
+      "unit": "V/us",
+      "grade": "typ",
+      "ref": "p.4 表 3 Slew Rate",
+      "conditions": "G=+1，RF=0 Ω，VOUT 为 2 V 阶跃。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    },
+    "drive": {
+      "value": 47,
+      "unit": "mA",
+      "grade": "typ",
+      "ref": "p.5 表 3 Linear Output Current",
+      "conditions": "±47 mA，取幅值。100 kHz、VOUT=2 V p-p，THD<1%，不用于直流保证。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid",
+      "freq_hz": 100000
+    },
+    "en": {
+      "value": 5.9,
+      "unit": "nV/sqrtHz",
+      "grade": "typ",
+      "ref": "p.4 表 3 Input Voltage Noise",
+      "conditions": "100 kHz，单点。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid",
+      "freq_hz": 100000
+    },
+    "in_noise": {
+      "value": 0.6,
+      "unit": "pA/sqrtHz",
+      "grade": "typ",
+      "ref": "p.4 表 3 Input Current Noise",
+      "conditions": "100 kHz，单点。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid",
+      "freq_hz": 100000
+    },
+    "en_corner": {
+      "value": 8,
+      "unit": "Hz",
+      "grade": "typ",
+      "ref": "p.4 表 3 Input Voltage Noise 1/f Corner",
+      "conditions": "电压噪声拐点，不适用于电流噪声。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 2000,
+      "load_to": "mid"
+    }
+  }
+}

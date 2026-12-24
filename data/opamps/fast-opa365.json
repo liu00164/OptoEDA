@@ -1,0 +1,219 @@
+{
+  "part": "OPA365AIDBVR",
+  "die": "OPA365",
+  "kind": "fast",
+  "maker": "Texas Instruments",
+  "package": "SOT-23-5 (DBV)",
+  "pins": "p.4 图 6-1，DBV 俯视，1 VOUT，2 V−，3 +IN，4 −IN，5 V+。",
+  "identity": "Addendum p.1 OPA365AIDBVR，封装图 DBV0005A。p.6 开环电压增益、p.7 GBW 50 MHz、p.8 图 7-1 与 p.14 §8.3.3 单位增益缓冲据以归为高速电压反馈。",
+  "product": "https://www.ti.com/product/OPA365",
+  "sheet": "https://www.ti.com/lit/ds/symlink/opa365.pdf",
+  "document": "OPAx365 50-MHz, Zerø-Crossover, Low-Distortion, High-CMRR, RRI/O, Single-Supply Operational Amplifiers，SBOS365G，2023-05",
+  "checked": "2026-12-24",
+  "model": "原厂产品页 Simulation model 栏列出 OPA365 PSpice Rev. A，SBOC133A.ZIP，https://www.ti.com/lit/zip/SBOC133。模型端序及再分发许可未核实，未测 ngspice 兼容性。",
+  "notes": [
+    "p.6–7 §7.6 默认 TA=25 °C、RL=10 kΩ 接 VS/2、VCM=VOUT=VS/2。GBW、SR 明列 5 V，其余未指定 VS 的项目以规格表 2.2–5.5 V 范围内 5 V 表示所选工作点，不能解读成单列 5 V 测试。",
+    "p.7 输出距轨 10 mV typ、20 mV max 条件为 5.5 V。5 V 仅采用 AOL 窗口作参考，未确认对地负载下摆幅、线性驱动和独立单位增益频率。",
+    "偏流、失调实际方向与两种 1/f 拐点未确定，不能由单点密度推断全带噪声。"
+  ],
+  "feedback": "voltage",
+  "params": {
+    "supply_min": {
+      "value": 2.2,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.5 §7.3 Power supply voltage",
+      "conditions": "推荐总供电下限"
+    },
+    "supply_max": {
+      "value": 5.5,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.5 §7.3 Power supply voltage",
+      "conditions": "推荐总供电上限"
+    },
+    "cm_low": {
+      "value": -0.1,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.6 §7.6 VCM",
+      "conditions": "V− − 0.1 V，V−=0 V",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "cm_high": {
+      "value": 5.1,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.6 §7.6 VCM",
+      "conditions": "V+ + 0.1 V，V+=5 V",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "swing_low": {
+      "value": 0.1,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.6 §7.6 AOL",
+      "conditions": "100 mV < VO < V+ − 100 mV，5 V 时 0.1–4.9 V 开区间，RL=10 kΩ 接中点，−40 至 125 °C。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "swing_high": {
+      "value": 4.9,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.6 §7.6 AOL",
+      "conditions": "100 mV < VO < V+ − 100 mV，5 V 时 0.1–4.9 V 开区间，RL=10 kΩ 接中点，−40 至 125 °C。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "aol": {
+      "value": 120,
+      "unit": "dB",
+      "grade": "typ",
+      "ref": "p.6 §7.6 AOL",
+      "conditions": "100 mV < VO < V+ − 100 mV，5 V 时 0.1–4.9 V 开区间，RL=10 kΩ 接中点，−40 至 125 °C。最小 100 dB。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "gbw": {
+      "value": 50,
+      "unit": "MHz",
+      "grade": "typ",
+      "ref": "p.7 §7.6 GBW",
+      "conditions": "VS=5 V",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "min_gain": {
+      "value": 1,
+      "unit": "V/V",
+      "grade": "rated",
+      "ref": "p.14 §8.3.3",
+      "conditions": "单位增益缓冲，手册讨论纯容性负载约至 1 nF。"
+    },
+    "cdiff": {
+      "value": 6,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.6 §7.6 Differential",
+      "conditions": "差模，未列测试频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "ccm": {
+      "value": 2,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.6 §7.6 Common-mode",
+      "conditions": "共模，未列测试频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "bias": {
+      "value": 0.2,
+      "unit": "pA",
+      "grade": "typ",
+      "ref": "p.6 §7.6 IB",
+      "conditions": "±0.2 pA，取幅值，最大 ±10 pA。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "offset": {
+      "value": 100,
+      "unit": "uV",
+      "grade": "typ",
+      "ref": "p.6 §7.6 VOS",
+      "conditions": "幅值，最大 200 µV。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "slew": {
+      "value": 25,
+      "unit": "V/us",
+      "grade": "typ",
+      "ref": "p.7 §7.6 SR",
+      "conditions": "G=1，5 V",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    },
+    "short_current": {
+      "value": 65,
+      "unit": "mA",
+      "grade": "typ",
+      "ref": "p.7 §7.6 ISC",
+      "conditions": "±65 mA，幅值，仅短路。",
+      "temp_c": 25
+    },
+    "en": {
+      "value": 4.5,
+      "unit": "nV/sqrtHz",
+      "grade": "typ",
+      "ref": "p.6 §7.6 en",
+      "conditions": "100 kHz 单点",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid",
+      "freq_hz": 100000
+    },
+    "in_noise": {
+      "value": 4,
+      "unit": "fA/sqrtHz",
+      "grade": "typ",
+      "ref": "p.6 §7.6 in",
+      "conditions": "10 kHz 单点",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid",
+      "freq_hz": 10000
+    },
+    "en_pp": {
+      "value": 5,
+      "unit": "uV",
+      "grade": "typ",
+      "ref": "p.6 §7.6 Input voltage noise",
+      "conditions": "0.1–10 Hz，峰峰值。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10000,
+      "load_to": "mid"
+    }
+  }
+}

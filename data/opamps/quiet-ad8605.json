@@ -1,0 +1,206 @@
+{
+  "part": "AD8605ARTZ-REEL7",
+  "die": "AD8605",
+  "kind": "quiet",
+  "maker": "Analog Devices",
+  "package": "SOT-23-5 (RJ-5)",
+  "pins": "p.1 图 1 俯视，1 OUT，2 V−，3 +IN，4 −IN，5 V+。",
+  "identity": "p.24 Ordering Guide，−40 至 +125 °C。p.21 图 61 核对封装。p.1 Features 明示低噪声。据 p.4 表 1 电压开环增益与 GBP、p.19 图 54 光电前置放大器推定电压反馈。",
+  "product": "https://www.analog.com/en/products/ad8605.html",
+  "sheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD8605_8606_8608.pdf",
+  "document": "Analog Devices AD8605/AD8606/AD8608，Rev. O，2017-11",
+  "checked": "2026-12-24",
+  "model": "产品页 SPICE Model 栏列出 AD8605 宏模型，https://www.analog.com/media/en/simulation-models/spice-models/AD8605.cir 跳转到 ADI 许可页，外部分发受限。未接受条款或下载，版本、子电路端序、封装覆盖及 ngspice 兼容性未核实。",
+  "notes": [
+    "p.4 表 1 的 1 mA 负载下 VOL 20 mV typ、40 mV max，VOH 4.98 V typ、4.96 V min。IOUT ±80 mA typ 未给线性失真条件。对地负载下的线性摆幅和驱动未确认。",
+    "p.15 图 44–45 仅示偏流趋势，p.19 图 54 算例用 100 µV 失调。5 V 输入全范围的定量依据取 p.4 表 1，保留幅值，不指定失调或偏流方向。",
+    "p.12 图 28–30 在 ±2.5 V 下展示低频噪声变化。未确认两类 1/f 拐点、全频谱和独立的单位增益交越频率。",
+    "ADI Precision Products and Signal Chain Solutions Selection Guide (2019) https://www.analog.com/media/en/news-marketing-collateral/product-selection-guide/precision-technology-selection-guide.pdf p.28 AD8605 行列 2.7–5 V，手册 p.1 明确 2.7–5.5 V，p.4 PSRR 也测到 5.5 V。按专用手册登记供电，5 V 以上使用前需复核。"
+  ],
+  "feedback": "voltage",
+  "params": {
+    "supply_min": {
+      "value": 2.7,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.1 Features",
+      "conditions": "单电源工作下限"
+    },
+    "supply_max": {
+      "value": 5.5,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.1 Features",
+      "conditions": "单电源工作上限"
+    },
+    "cm_low": {
+      "value": 0,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.4 表 1 Input Voltage Range",
+      "conditions": "共模下限，下轨为 0 V。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "cm_high": {
+      "value": 5,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.4 表 1 Input Voltage Range",
+      "conditions": "共模上限，上轨为 5 V。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "swing_low": {
+      "value": 0.5,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.4 表 1 Large Signal Voltage Gain",
+      "conditions": "VO=0.5–4.5 V。该行未写负载接法。取开环增益测试窗口下界，仅供线性范围参考。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 2000
+    },
+    "swing_high": {
+      "value": 4.5,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.4 表 1 Large Signal Voltage Gain",
+      "conditions": "VO=0.5–4.5 V。该行未写负载接法。取开环增益测试窗口上界，仅供线性范围参考。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 2000
+    },
+    "aol": {
+      "value": 1000,
+      "unit": "V/mV",
+      "grade": "typ",
+      "ref": "p.4 表 1 Large Signal Voltage Gain",
+      "conditions": "VO=0.5–4.5 V。该行未写负载接法。同条件最小 300 V/mV。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 2000
+    },
+    "gbw": {
+      "value": 10,
+      "unit": "MHz",
+      "grade": "typ",
+      "ref": "p.4 表 1 GBP",
+      "conditions": "原文为 Unity Gain Bandwidth Product。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "min_gain": {
+      "value": 1,
+      "unit": "V/V",
+      "grade": "rated",
+      "ref": "p.1 Features",
+      "conditions": "单位增益稳定。须另核实际容性负载、补偿和相位裕度。"
+    },
+    "cdiff": {
+      "value": 2.6,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.4 表 1 Input Capacitance",
+      "conditions": "差模，未列测试频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "ccm": {
+      "value": 8.8,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.4 表 1 Input Capacitance",
+      "conditions": "共模，未列测试频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "bias": {
+      "value": 0.2,
+      "unit": "pA",
+      "grade": "typ",
+      "ref": "p.4 表 1 Input Bias Current",
+      "conditions": "AD8605 的 IB 幅值。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "bias_max": {
+      "value": 1,
+      "unit": "pA",
+      "grade": "max",
+      "ref": "p.4 表 1 Input Bias Current",
+      "conditions": "AD8605 的 IB 幅值。单边上限。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    },
+    "offset": {
+      "value": 80,
+      "unit": "uV",
+      "grade": "typ",
+      "ref": "p.4 表 1 Offset Voltage",
+      "conditions": "VCM=0–5 V，幅值。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "offset_max": {
+      "value": 300,
+      "unit": "uV",
+      "grade": "max",
+      "ref": "p.4 表 1 Offset Voltage",
+      "conditions": "VCM=0–5 V，幅值。单边上限。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "slew": {
+      "value": 5,
+      "unit": "V/us",
+      "grade": "typ",
+      "ref": "p.4 表 1 Slew Rate",
+      "conditions": "CL=16 pF。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 2000
+    },
+    "en": {
+      "value": 8,
+      "unit": "nV/sqrtHz",
+      "grade": "typ",
+      "ref": "p.5 表 1 Voltage Noise Density",
+      "conditions": "1 kHz 上限 12 nV/√Hz。另列 10 kHz 典型值 6.5 nV/√Hz。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "freq_hz": 1000
+    },
+    "in_noise": {
+      "value": 0.01,
+      "unit": "pA/sqrtHz",
+      "grade": "typ",
+      "ref": "p.5 表 1 Current Noise Density",
+      "conditions": "1 kHz，单点。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "freq_hz": 1000
+    },
+    "en_pp": {
+      "value": 2.3,
+      "unit": "uV",
+      "grade": "typ",
+      "ref": "p.5 表 1 Peak-to-Peak Noise",
+      "conditions": "0.1–10 Hz，峰峰值。上限 3.5 µV p-p。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5
+    }
+  }
+}

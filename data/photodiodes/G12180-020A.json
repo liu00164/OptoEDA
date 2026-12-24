@@ -1,0 +1,195 @@
+{
+  "part": "G12180-020A",
+  "die": "G12180-020A",
+  "kind": "ingaas",
+  "maker": "Hamamatsu",
+  "package": "Metal TO-5, non-cooled",
+  "pins": "p.6 (2) KIRDA0155EB，1 阳极、2 阴极、3 外壳。",
+  "identity": "p.1 标题及 Structure 表，产品页标题和 Specifications 核对型号、光敏面与封装。",
+  "product": "https://www.hamamatsu.com/us/en/product/optical-sensors/infrared-detector/ingaas-photodiode/G12180-020A.html",
+  "sheet": "https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/g12180_series_kird1121e.pdf",
+  "document": "InGaAs PIN photodiodes G12180 series, KIRD1121E11, Feb. 2024 DN",
+  "checked": "2026-12-24",
+  "model": "未核实。产品页 Related documents 未见原厂 SPICE 下载链接，格式、版本、引脚次序、许可和 ngspice 兼容性均未知。",
+  "notes": [
+    "手册未明确绝对响应度对应的反偏。25 °C 典型值仅供条件试算，缺少目标偏压下线性光功率范围和响应度上限。",
+    "端电容按整件计入，不另加封装电容。50 Ω 测速不能代表接入 TIA 的系统带宽。",
+    "Rsh 表值仅在 10 mV 反偏测定，缺少 2.5 V 微分电阻。1 V 额定测试点的暗流、电容及截止频率不能直接移用。",
+    "p.1 *1 为硼硅玻璃减反窗。p.2 *2 禁止结露，工作温度绝对限值 −40 至 +100 °C。p.2 *4 与 p.3 *5、*6 的 5 V 条件不适用于本型号。",
+    "p.4 KIRDB0541EB 的典型线性度仅针对全光敏面照射、1.3 μm、0 V 反偏、2 Ω 负载，不能证明 1550 nm、2.5 V 线性范围。",
+    "产品页 Specifications 核对 1 V 条件下暗流上限、端电容和截止频率典型值。网页写 Tc，表格列元件温度，曲线为 Ta 或 Td，比较时需另核热平衡。"
+  ],
+  "params": {
+    "diameter": {
+      "value": 2,
+      "unit": "mm",
+      "grade": "nominal",
+      "ref": "p.1 Structure / Photosensitive area",
+      "conditions": "圆形光敏区直径"
+    },
+    "reverse_max": {
+      "value": 5,
+      "unit": "V",
+      "grade": "rated",
+      "ref": "p.2 Absolute maximum ratings / Reverse voltage",
+      "conditions": "Ta=25 °C，绝对最大反偏，不能作为推荐偏压",
+      "temp_c": 25
+    },
+    "wave_min": {
+      "value": 0.9,
+      "unit": "um",
+      "grade": "nominal",
+      "ref": "p.2 Spectral response range",
+      "conditions": "元件温度 25 °C，非制冷型",
+      "temp_c": 25
+    },
+    "wave_max": {
+      "value": 1.7,
+      "unit": "um",
+      "grade": "nominal",
+      "ref": "p.2 Spectral response range",
+      "conditions": "元件温度 25 °C，非制冷型",
+      "temp_c": 25
+    },
+    "resp_1300": {
+      "value": 0.9,
+      "unit": "A/W",
+      "grade": "typ",
+      "ref": "p.2 Photosensitivity / 1.3 μm",
+      "conditions": "元件温度 25 °C，表中未列偏压，独立标定点",
+      "temp_c": 25,
+      "wavelength_nm": 1300
+    },
+    "resp_1300_min": {
+      "value": 0.8,
+      "unit": "A/W",
+      "grade": "min",
+      "ref": "p.2 Photosensitivity / 1.3 μm",
+      "conditions": "元件温度 25 °C，表中未列偏压，独立标定点",
+      "temp_c": 25,
+      "wavelength_nm": 1300
+    },
+    "resp_1550": {
+      "value": 1.1,
+      "unit": "A/W",
+      "grade": "typ",
+      "ref": "p.2 Photosensitivity / λ=λp，Peak sensitivity wavelength 1.55 μm",
+      "conditions": "元件温度 25 °C，表中未列偏压，独立标定点",
+      "temp_c": 25,
+      "wavelength_nm": 1550
+    },
+    "resp_1550_min": {
+      "value": 0.9,
+      "unit": "A/W",
+      "grade": "min",
+      "ref": "p.2 Photosensitivity / λ=λp，Peak sensitivity wavelength 1.55 μm",
+      "conditions": "元件温度 25 °C，表中未列偏压，独立标定点",
+      "temp_c": 25,
+      "wavelength_nm": 1550
+    },
+    "resp_1310": {
+      "value": 0.91,
+      "unit": "A/W",
+      "grade": "curve",
+      "ref": "p.3 KIRDB0672EA / Spectral response",
+      "conditions": "Td=25 °C，典型曲线横纵轴均为线性刻度，沿 1.30 至 1.40 μm 格距在 1.31 μm 读实线中心，仅限该点，估计读图误差 ±0.02 A/W。未列偏压。",
+      "temp_c": 25,
+      "wavelength_nm": 1310
+    },
+    "dark": {
+      "value": 1.5,
+      "unit": "nA",
+      "grade": "typ",
+      "ref": "p.2 Dark current",
+      "conditions": "元件温度 25 °C，VR=1 V",
+      "temp_c": 25,
+      "bias_v": 1
+    },
+    "dark_max": {
+      "value": 7.5,
+      "unit": "nA",
+      "grade": "max",
+      "ref": "p.2 Dark current",
+      "conditions": "元件温度 25 °C，VR=1 V",
+      "temp_c": 25,
+      "bias_v": 1
+    },
+    "shunt": {
+      "value": 30,
+      "unit": "Mohm",
+      "grade": "typ",
+      "ref": "p.3 Shunt resistance",
+      "conditions": "元件温度 25 °C，VR=10 mV",
+      "temp_c": 25,
+      "bias_v": 0.01
+    },
+    "shunt_min": {
+      "value": 6.5,
+      "unit": "Mohm",
+      "grade": "min",
+      "ref": "p.3 Shunt resistance",
+      "conditions": "元件温度 25 °C，VR=10 mV",
+      "temp_c": 25,
+      "bias_v": 0.01
+    },
+    "cap": {
+      "value": 250,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.3 Terminal capacitance",
+      "conditions": "元件温度 25 °C，VR=1 V，f=1 MHz",
+      "temp_c": 25,
+      "bias_v": 1,
+      "freq_hz": 1000000
+    },
+    "cap_max": {
+      "value": 800,
+      "unit": "pF",
+      "grade": "max",
+      "ref": "p.3 Terminal capacitance",
+      "conditions": "元件温度 25 °C，VR=1 V，f=1 MHz",
+      "temp_c": 25,
+      "bias_v": 1,
+      "freq_hz": 1000000
+    },
+    "bandwidth": {
+      "value": 13,
+      "unit": "MHz",
+      "grade": "typ",
+      "ref": "p.3 Cutoff frequency",
+      "conditions": "元件温度 25 °C，VR=1 V，RL=50 Ω",
+      "temp_c": 25,
+      "bias_v": 1,
+      "load_ohm": 50
+    },
+    "bandwidth_min": {
+      "value": 4,
+      "unit": "MHz",
+      "grade": "min",
+      "ref": "p.3 Cutoff frequency",
+      "conditions": "元件温度 25 °C，VR=1 V，RL=50 Ω",
+      "temp_c": 25,
+      "bias_v": 1,
+      "load_ohm": 50
+    },
+    "dark_2v5": {
+      "value": 1.6,
+      "unit": "nA",
+      "grade": "curve",
+      "ref": "p.4 KIRDB0542EB / Dark current vs. reverse voltage，非制冷型",
+      "conditions": "Ta=25 °C，双对数典型曲线，按 1–10 V 刻度在 2.5 V 处读线心，限此点，估计读图误差 ±10%（非器件公差）",
+      "temp_c": 25,
+      "bias_v": 2.5
+    },
+    "cap_2v5": {
+      "value": 205,
+      "unit": "pF",
+      "grade": "curve",
+      "ref": "p.5 KIRDB0543EB / Terminal capacitance vs. reverse voltage",
+      "conditions": "f=1 MHz，Ta=25 °C，双对数典型曲线，按 1–10 V 刻度在 2.5 V 处读线心，限此点，估计读图误差 ±10%（非器件公差）",
+      "temp_c": 25,
+      "bias_v": 2.5,
+      "freq_hz": 1000000
+    }
+  }
+}

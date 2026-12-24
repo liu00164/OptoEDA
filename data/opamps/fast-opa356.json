@@ -1,0 +1,200 @@
+{
+  "part": "OPA356AIDBVR",
+  "die": "OPA356",
+  "kind": "fast",
+  "maker": "Texas Instruments",
+  "package": "SOT-23-5 (DBV)",
+  "pins": "p.2 Pin Configurations，SOT23 俯视，1 Out，2 V−，3 +In，4 −In，5 V+。",
+  "identity": "p.2 Package/Ordering Information 及 Addendum p.1 OPA356AIDBVR，DBV 5 脚。p.1 Description 明确高速电压反馈、单位增益稳定，p.3 GBW 200 MHz。",
+  "product": "https://www.ti.com/product/OPA356",
+  "sheet": "https://www.ti.com/lit/ds/symlink/opa356.pdf",
+  "document": "OPA356, OPA2356 200MHz, CMOS Operational Amplifier，SBOS212A，2001-11",
+  "checked": "2026-12-24",
+  "model": "原厂产品页 Simulation model 栏列出 OPA356 PSpice，SBOM848.ZIP，未单列修订号，https://www.ti.com/lit/zip/SBOM848。模型端序及再分发许可未核实，未测 ngspice 兼容性。",
+  "notes": [
+    "p.3 规格表 VS=2.7–5.5 V、TA=25 °C、RF=604 Ω、RL=150 Ω 接电源中点，粗体限值才覆盖 −40 至 125 °C。p.1 允许低至 2.5 V，2.5–2.7 V 区间缺规格保证。",
+    "p.3 G=+1 时 450 MHz 为小信号闭环 −3 dB 带宽，未当作独立开环单位增益频率。p.5 左上图可见单位增益高频峰化，须另核大反馈电阻及容性负载。",
+    "p.3 输出连续电流 ±60 mA min（p.4 注 1 指向典型曲线），5 V 峰值 ±100 mA min。未将其当作目标负载下的线性驱动保证。未确认偏流、失调实际方向与两种 1/f 拐点。",
+    "p.3 表头只规定 RL 接 VS/2，未指定全部项目的测试共模。2.5 V 落在 5 V 供电的 VCM 范围内，具体工作点的交流参数仍待核。"
+  ],
+  "feedback": "voltage",
+  "params": {
+    "supply_min": {
+      "value": 2.5,
+      "unit": "V",
+      "grade": "rated",
+      "ref": "p.1 Features 与 p.3 Operating Voltage Range",
+      "conditions": "工作下限。p.3 Specified Voltage Range 下限 2.7 V。"
+    },
+    "supply_max": {
+      "value": 5.5,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.3 Electrical Characteristics Specified Voltage Range",
+      "conditions": "工作及规格表上限"
+    },
+    "cm_low": {
+      "value": -0.1,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.3 Electrical Characteristics VCM",
+      "conditions": "V− − 0.1 V，V−=0 V",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "cm_high": {
+      "value": 3.5,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.3 Electrical Characteristics VCM",
+      "conditions": "V+ − 1.5 V，V+=5 V",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "swing_low": {
+      "value": 0.3,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.3 Electrical Characteristics AOL / Output",
+      "conditions": "0.3 V < VO < 4.7 V，RL=150 Ω 接中点，AOL 测试窗口为开区间，距轨 0.2 V typ、0.3 V max（AOL > 84 dB）。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "swing_high": {
+      "value": 4.7,
+      "unit": "V",
+      "grade": "derived",
+      "ref": "p.3 Electrical Characteristics AOL / Output",
+      "conditions": "0.3 V < VO < 4.7 V，RL=150 Ω 接中点，AOL 测试窗口为开区间，距轨 0.2 V typ、0.3 V max（AOL > 84 dB）。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "aol": {
+      "value": 92,
+      "unit": "dB",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics AOL",
+      "conditions": "0.3 V < VO < 4.7 V，RL=150 Ω 接中点，AOL 测试窗口为开区间，距轨 0.2 V typ、0.3 V max（AOL > 84 dB）。25 °C 最低 84 dB。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "gbw": {
+      "value": 200,
+      "unit": "MHz",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics GBW",
+      "conditions": "G=+10，RL=1 kΩ 接中点。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 1000,
+      "load_to": "mid"
+    },
+    "min_gain": {
+      "value": 1,
+      "unit": "V/V",
+      "grade": "rated",
+      "ref": "p.1 Description",
+      "conditions": "单位增益稳定，另查 p.5 峰化。"
+    },
+    "cdiff": {
+      "value": 1.5,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics Differential",
+      "conditions": "差模 10¹³ Ω 并联 1.5 pF，未列频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "ccm": {
+      "value": 1.5,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics Common-Mode",
+      "conditions": "共模 10¹³ Ω 并联 1.5 pF，未列频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "bias": {
+      "value": 3,
+      "unit": "pA",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics IB",
+      "conditions": "最大 ±50 pA，实际方向待核。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "offset": {
+      "value": 2,
+      "unit": "mV",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics VOS",
+      "conditions": "典型 ±2 mV，最大 ±9 mV，取幅值。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "slew": {
+      "value": 300,
+      "unit": "V/us",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics SR",
+      "conditions": "G=+2，4 V 输出阶跃，上升/下降 300/−360 V/µs，取较小幅值。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "short_current": {
+      "value": 250,
+      "unit": "mA",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics Short Circuit Current",
+      "conditions": "正向 +250 mA，另列负向 −200 mA。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid"
+    },
+    "en": {
+      "value": 5.8,
+      "unit": "nV/sqrtHz",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics en",
+      "conditions": "1 MHz 单点",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid",
+      "freq_hz": 1000000
+    },
+    "in_noise": {
+      "value": 50,
+      "unit": "fA/sqrtHz",
+      "grade": "typ",
+      "ref": "p.3 Electrical Characteristics in",
+      "conditions": "1 MHz 单点",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 150,
+      "load_to": "mid",
+      "freq_hz": 1000000
+    }
+  }
+}

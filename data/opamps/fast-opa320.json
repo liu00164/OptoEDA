@@ -64,7 +64,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "swing_high": {
       "value": 4.9,
@@ -75,7 +76,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "aol": {
       "value": 132,
@@ -86,7 +88,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "gbw": {
       "value": 20,
@@ -97,7 +100,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "min_gain": {
       "value": 1,
@@ -115,7 +119,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "ccm": {
       "value": 4,
@@ -126,7 +131,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "bias": {
       "value": 0.2,
@@ -137,7 +143,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "offset": {
       "value": 40,
@@ -148,7 +155,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "slew": {
       "value": 10,
@@ -159,7 +167,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     },
     "short_current": {
       "value": 65,
@@ -180,7 +189,8 @@
       "supply_v": 5,
       "load_ohm": 10000,
       "load_to": "mid",
-      "freq_hz": 1000
+      "freq_hz": 1000,
+      "vcm_v": 2.5
     },
     "in_noise": {
       "value": 0.6,
@@ -192,7 +202,8 @@
       "supply_v": 5,
       "load_ohm": 10000,
       "load_to": "mid",
-      "freq_hz": 1000
+      "freq_hz": 1000,
+      "vcm_v": 2.5
     },
     "en_pp": {
       "value": 2.8,
@@ -203,7 +214,8 @@
       "temp_c": 25,
       "supply_v": 5,
       "load_ohm": 10000,
-      "load_to": "mid"
+      "load_to": "mid",
+      "vcm_v": 2.5
     }
   }
 }

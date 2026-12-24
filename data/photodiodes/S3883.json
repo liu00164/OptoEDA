@@ -1,0 +1,155 @@
+{
+  "part": "S3883",
+  "die": "S3883",
+  "kind": "si",
+  "maker": "Hamamatsu",
+  "package": "Metal TO-5",
+  "pins": "p.4 (4) KPINA0025ED，1 阳极、2 阴极、3 外壳。",
+  "identity": "p.1 标题及 Structure 表，产品页标题和 Specifications 核对型号、光敏面与封装。",
+  "product": "https://www.hamamatsu.com/us/en/product/optical-sensors/photodiodes/si-photodiodes/S3883.html",
+  "sheet": "https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/s3071_etc_kpin1044e.pdf",
+  "document": "Si PIN photodiodes S3071, S3072, S3399, S3883, KPIN1044E08, Apr. 2025 DN",
+  "checked": "2026-12-24",
+  "model": "未核实。产品页 Related documents 未见原厂 SPICE 下载链接，格式、版本、引脚次序、许可和 ngspice 兼容性均未知。",
+  "notes": [
+    "手册未明确绝对响应度对应的反偏。25 °C 典型值仅供条件试算，缺少目标偏压下线性光功率范围和响应度上限。",
+    "端电容按整件计入，不另加封装电容。50 Ω 测速不能代表接入 TIA 的系统带宽。",
+    "未核实 2.5 V 微分并联电阻与响应度上下限。p.1 工作温度绝对限值 −40 至 +100 °C，硼硅玻璃窗（*1）。",
+    "p.1 *2 禁止结露。未核实 2.5 V 下截止频率。",
+    "产品页 Specifications 交叉核对 780 nm 响应度、暗流上限、端电容与截止频率。"
+  ],
+  "params": {
+    "diameter": {
+      "value": 1.5,
+      "unit": "mm",
+      "grade": "nominal",
+      "ref": "p.1 Structure / Photosensitive area size",
+      "conditions": "圆形光敏区直径"
+    },
+    "area": {
+      "value": 1.7,
+      "unit": "mm2",
+      "grade": "nominal",
+      "ref": "p.1 Structure / Effective photosensitive area",
+      "conditions": "手册给定有效面积"
+    },
+    "reverse_max": {
+      "value": 30,
+      "unit": "V",
+      "grade": "rated",
+      "ref": "p.1 Absolute maximum ratings / Reverse voltage",
+      "conditions": "绝对最大反向电压，不能作为推荐偏压"
+    },
+    "wave_min": {
+      "value": 320,
+      "unit": "nm",
+      "grade": "nominal",
+      "ref": "p.1 Spectral response range",
+      "conditions": "25 °C 光谱范围端点",
+      "temp_c": 25
+    },
+    "wave_max": {
+      "value": 1000,
+      "unit": "nm",
+      "grade": "nominal",
+      "ref": "p.1 Spectral response range",
+      "conditions": "25 °C 光谱范围端点",
+      "temp_c": 25
+    },
+    "resp_780": {
+      "value": 0.58,
+      "unit": "A/W",
+      "grade": "typ",
+      "ref": "p.1 Photosensitivity / 780 nm，产品页 Specifications / Photosensitivity (typ.)",
+      "conditions": "Ta=25 °C，未列偏压，独立点",
+      "temp_c": 25,
+      "wavelength_nm": 780
+    },
+    "resp_830": {
+      "value": 0.6,
+      "unit": "A/W",
+      "grade": "typ",
+      "ref": "p.1 Photosensitivity / 830 nm",
+      "conditions": "Ta=25 °C，未列偏压，独立点",
+      "temp_c": 25,
+      "wavelength_nm": 830
+    },
+    "resp_840": {
+      "value": 0.6,
+      "unit": "A/W",
+      "grade": "curve",
+      "ref": "p.2 KPINB0147EB / Spectral response，S3399, S3883",
+      "conditions": "Ta=25 °C，反偏未列。典型绝对谱横纵轴线性，按 800–900 nm 网格分别在 840、860 nm 读线心，仅在这两点间插值。估计读图误差 ±0.02 A/W，不含个体差异和插值误差。",
+      "temp_c": 25,
+      "wavelength_nm": 840,
+      "segment": "KPINB0147EB-840-860"
+    },
+    "resp_860": {
+      "value": 0.59,
+      "unit": "A/W",
+      "grade": "curve",
+      "ref": "p.2 KPINB0147EB / Spectral response，S3399, S3883",
+      "conditions": "Ta=25 °C，反偏未列。典型绝对谱横纵轴线性，按 800–900 nm 网格分别在 840、860 nm 读线心，仅在这两点间插值。估计读图误差 ±0.02 A/W，不含个体差异和插值误差。",
+      "temp_c": 25,
+      "wavelength_nm": 860,
+      "segment": "KPINB0147EB-840-860"
+    },
+    "dark": {
+      "value": 0.05,
+      "unit": "nA",
+      "grade": "typ",
+      "ref": "p.1 Dark current (*5)",
+      "conditions": "25 °C，VR=20 V",
+      "temp_c": 25,
+      "bias_v": 20
+    },
+    "dark_max": {
+      "value": 1,
+      "unit": "nA",
+      "grade": "max",
+      "ref": "p.1 Dark current (*5)",
+      "conditions": "25 °C，VR=20 V",
+      "temp_c": 25,
+      "bias_v": 20
+    },
+    "cap": {
+      "value": 6,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.1 Terminal capacitance (*5)",
+      "conditions": "25 °C，VR=20 V，f=1 MHz",
+      "temp_c": 25,
+      "bias_v": 20,
+      "freq_hz": 1000000
+    },
+    "bandwidth": {
+      "value": 300,
+      "unit": "MHz",
+      "grade": "typ",
+      "ref": "p.1 Cutoff frequency (*5)",
+      "conditions": "25 °C，VR=20 V，RL=50 Ω",
+      "temp_c": 25,
+      "bias_v": 20,
+      "load_ohm": 50
+    },
+    "dark_2v5": {
+      "value": 21,
+      "unit": "pA",
+      "grade": "curve",
+      "ref": "p.2 KPINB0149EA / Dark current vs. reverse voltage",
+      "conditions": "Ta=25 °C，双对数典型曲线，按 1–10 V 刻度在 2.5 V 处读线心，限此点，估计读图误差 ±10%（非器件公差）",
+      "temp_c": 25,
+      "bias_v": 2.5
+    },
+    "cap_2v5": {
+      "value": 7.6,
+      "unit": "pF",
+      "grade": "curve",
+      "ref": "p.2 KPINB0150EA / Terminal capacitance vs. reverse voltage",
+      "conditions": "f=1 MHz，Ta=25 °C，双对数典型曲线，按 1–10 V 刻度在 2.5 V 处读线心，限此点，估计读图误差 ±10%（非器件公差）",
+      "temp_c": 25,
+      "bias_v": 2.5,
+      "freq_hz": 1000000
+    }
+  }
+}

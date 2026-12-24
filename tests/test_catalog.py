@@ -90,3 +90,31 @@ def test_isolation(tmp_path):
     c = load_catalog(tmp_path, strict=False)
     assert len(c.errors) == 3
     assert [d.part for d in c.records] == ["G15553-003C"]
+
+
+def test_release_inventory():
+    c = load_catalog(DATA)
+    assert len(c.records) == len({d.die for d in c.records}) == 20
+    assert {k: sum(d.kind == k for d in c.records) for k in ("si", "ingaas", "quiet", "fast")} == {
+        "si": 5, "ingaas": 5, "quiet": 5, "fast": 5,
+    }
+    for d in c.records:
+        assert len(d.params) >= 10 and d.product != d.sheet
+        assert all(e.ref and e.conditions for e in d.params.values())
+        if d.is_pin:
+            assert d.params["cap_2v5"].bias_v == d.params["dark_2v5"].bias_v == 2.5
+        else:
+            assert "en" in d.params and "bias" in d.params
+    json.dumps([d.export() for d in c.records], allow_nan=False)
+
+
+def test_other_original_tables():
+    c = load_catalog(DATA)
+    assert c.get("AD8615AUJZ-REEL7").params["aol"].si == 1.5e6
+    chopper = c.get("ADA4528-1ARMZ").params
+    assert (chopper["gbw"].si, chopper["unity_freq"].si) == (3.4e6, 4e6)
+    assert "gbw" not in c.get("ADA4805-1ARJZ-R7").params
+    assert c.get("OPA858IDSGR").params["min_gain"].si == 7
+    assert c.get("S5973").params["cap"].conflict
+    assert c.get("S5971").params["dark_2v5"].si == 21e-12
+    assert c.get("G12180-020A").params["cap_2v5"].si == 205e-12

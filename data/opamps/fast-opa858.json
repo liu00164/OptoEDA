@@ -1,0 +1,207 @@
+{
+  "part": "OPA858IDSGR",
+  "die": "OPA858",
+  "kind": "fast",
+  "maker": "Texas Instruments",
+  "package": "WSON-8 (DSG)",
+  "pins": "p.3 图 5-1 及表 5-1 俯视，1 FB，2 NC 悬空，3 IN−，4 IN+，5 VS−，6 OUT，7 VS+，8 PD 低有效，散热焊盘接 VS−。",
+  "identity": "Addendum p.1 OPA858IDSGR，封装图 DSG0008A。p.1 去补偿、稳定增益 ≥7 V/V，p.6 GBWP 5.5 GHz，p.16 §8.2 电压反馈。归高速。",
+  "product": "https://www.ti.com/product/OPA858",
+  "sheet": "https://www.ti.com/lit/ds/symlink/opa858.pdf",
+  "document": "OPA858 5.5GHz Gain Bandwidth Product, Gain of 7V/V Stable, FET Input Amplifier，SBOS629B，2025-05",
+  "checked": "2026-12-24",
+  "model": "原厂产品页 Simulation model 栏列出 OPA858 PSpice，SBOMBK7.ZIP，未单列修订号，https://www.ti.com/lit/zip/SBOMBK7。模型端序及再分发许可未核实，未测 ngspice 兼容性。",
+  "notes": [
+    "p.6–7 §6.5 默认 5 V、25 °C、G=7 V/V、RF=453 Ω、VCM 与 200 Ω 负载均参考电源中点。p.7 注 1 的 C 级为参考典型值，注 2 限值不适用于裸片。",
+    "p.8 图 6-1、6-5 显示增益与容性负载影响。p.18 讨论去补偿器件用于 TIA 的条件，须单独分析噪声增益整形，当前模型不适用。",
+    "p.16 描述约 0.8 pF 总输入电容，采用 p.6 分量，不重复相加。未确认电流噪声密度、两种 1/f 拐点、偏流和失调方向、独立单位增益频率或对地负载线性摆幅。"
+  ],
+  "feedback": "decompensated",
+  "params": {
+    "supply_min": {
+      "value": 3.3,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.5 §6.3 VS",
+      "conditions": "推荐总供电下限"
+    },
+    "supply_max": {
+      "value": 5.25,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.5 §6.3 VS",
+      "conditions": "推荐总供电上限"
+    },
+    "cm_low": {
+      "value": 0.4,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.6 §6.5 VIL",
+      "conditions": "CMRR > 66 dB，下界取 max 栏。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "cm_high": {
+      "value": 3.4,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.6 §6.5 VIH",
+      "conditions": "CMRR > 66 dB，上界取 min 栏。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "swing_low": {
+      "value": 1.15,
+      "unit": "V",
+      "grade": "max",
+      "ref": "p.7 §6.5 VOL",
+      "conditions": "200 Ω 接中点，下限取 max 栏，典型 1.05 V。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "swing_high": {
+      "value": 3.95,
+      "unit": "V",
+      "grade": "min",
+      "ref": "p.7 §6.5 VOH",
+      "conditions": "200 Ω 接中点，上限取 min 栏，典型 4.1 V。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "aol": {
+      "value": 75,
+      "unit": "dB",
+      "grade": "typ",
+      "ref": "p.6 §6.5 AOL",
+      "conditions": "A 级，WSON 最小 72 dB。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "gbw": {
+      "value": 5.5,
+      "unit": "GHz",
+      "grade": "typ",
+      "ref": "p.6 §6.5 GBWP",
+      "conditions": "C 级，G=7，100 mVpp 下 1.2 GHz 闭环带宽另列。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "min_gain": {
+      "value": 7,
+      "unit": "V/V",
+      "grade": "min",
+      "ref": "p.1 Features",
+      "conditions": "去补偿，稳定条件 G ≥ 7 V/V。"
+    },
+    "cdiff": {
+      "value": 0.2,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.6 §6.5 CDIFF",
+      "conditions": "C 级差模，未列测试频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "ccm": {
+      "value": 0.62,
+      "unit": "pF",
+      "grade": "typ",
+      "ref": "p.6 §6.5 CCM",
+      "conditions": "C 级共模，未列测试频率。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "bias": {
+      "value": 0.4,
+      "unit": "pA",
+      "grade": "typ",
+      "ref": "p.6 §6.5 IBN, IBI",
+      "conditions": "典型 ±0.4 pA，取幅值，max 栏 5 pA。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "offset": {
+      "value": 0.8,
+      "unit": "mV",
+      "grade": "typ",
+      "ref": "p.6 §6.5 VOS",
+      "conditions": "典型 ±0.8 mV，取幅值，−5 至 5 mV。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "slew": {
+      "value": 2000,
+      "unit": "V/us",
+      "grade": "typ",
+      "ref": "p.6 §6.5 SR",
+      "conditions": "2 V 阶跃，10–90%，C 级。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid"
+    },
+    "drive": {
+      "value": 65,
+      "unit": "mA",
+      "grade": "min",
+      "ref": "p.7 §6.5 Linear output drive",
+      "conditions": "RL=10 Ω，AOL > 60 dB，源与灌，典型 80 mA。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 10,
+      "load_to": "mid"
+    },
+    "short_current": {
+      "value": 105,
+      "unit": "mA",
+      "grade": "typ",
+      "ref": "p.7 §6.5 ISC",
+      "conditions": "最小 85 mA，仅短路。",
+      "temp_c": 25,
+      "supply_v": 5
+    },
+    "en": {
+      "value": 2.5,
+      "unit": "nV/sqrtHz",
+      "grade": "typ",
+      "ref": "p.6 §6.5 en",
+      "conditions": "1 MHz 单点，C 级。",
+      "temp_c": 25,
+      "supply_v": 5,
+      "vcm_v": 2.5,
+      "load_ohm": 200,
+      "load_to": "mid",
+      "freq_hz": 1000000
+    }
+  }
+}
