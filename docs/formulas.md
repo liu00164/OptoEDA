@@ -213,3 +213,9 @@ $$
 | F-14 | design_tia | test_tia.py |
 
 手算未截断的 SI 非零值一般取相对误差 $10^{-12}$、绝对误差 0，零值单测。频域根和相位另计多项式条件数与求根误差，常规算例按约 $10^{-7}$ 相对量级复核；积分使用解析原函数和加密前后的差值检验，允许离散误差，具体网格与界限见测试。示例中的有限位显示值不充当高精度参考。所有这些误差均不包含器件离散性。
+
+## F-15 器件工作点与电压增益换算
+
+[Hamamatsu G15553 p.1–3](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/g15553_series_kird1140e.pdf) 的反偏与端子图配合 [TI SBOA220B p.1](https://www.ti.com/lit/an/sboa220b/sboa220b.pdf) 的反相节点。以同一地为电位零点，反偏 $V_R=V_K-V_A$（V）。由 F-06 虚短近似，节点在阳极时 $V_R\simeq V_{other}-V_r$，光电流流入节点。节点在阴极则反号。例，另一端为 5 V、阳极 2.5 V 得 2.5 V，另一端 0 V、阴极 2.5 V 也得 2.5 V。负值超出反偏模型。实际节点另受失调和有限增益影响，标称匹配不能证明整个摆幅内反偏恒定。
+
+[ADI MT-033 p.1–2](https://www.analog.com/media/en/training-seminars/tutorials/MT-033.pdf) 的开环电压增益与 [TI OPA320 §6.7 p.8](https://www.ti.com/lit/ds/symlink/opa320.pdf#page=8) 的 AOL。按 F-11 电压幅度比的分贝定义 $L=20\log_{10}|A_0|$，两边除以 20 取以 10 为底的指数，得 $|A_0|=10^{L/20}$（V/V）。例，100 dB 对应 $10^5$，132 dB 对应约 3981071.70553497，100 V/mV 也等于 $10^5$ V/V。仅用于给定工作点的增益幅值，不能恢复相位或额外极点。手算相对容差 $10^{-12}$，绝对容差 0。SI 前缀十进制换算，摄氏温度加 273.15 转为 K。测试见 test_catalog.py、test_frontend.py。
