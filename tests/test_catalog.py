@@ -118,3 +118,15 @@ def test_other_original_tables():
     assert c.get("S5973").params["cap"].conflict
     assert c.get("S5971").params["dark_2v5"].si == 21e-12
     assert c.get("G12180-020A").params["cap_2v5"].si == 205e-12
+
+
+def test_malformed_response_suffix_is_isolated():
+    row = raw()
+    p = row["params"]
+    p["resp"] = p.pop("resp_1550")
+    with pytest.raises(ValueError):
+        validate(row)
+    del p["resp"]
+    p["resp_1550_min"]["grade"] = "typ"
+    with pytest.raises(ValueError):
+        validate(row)

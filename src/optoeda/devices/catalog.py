@@ -130,6 +130,10 @@ class Device(SIModel):
             raise ValueError("运放合计电容与分量不能并用")
         for key, item in p.items():
             name = quantity(key)
+            if key == "resp" or (key not in _PIN and key not in _AMP
+                                 and key.endswith(("_min", "_max"))
+                                 and key.rsplit("_", 1)[1] != item.grade):
+                raise ValueError(f"{key} 参数后缀与语义不符")
             dim = (_PIN if self.is_pin else _AMP).get(name)
             if not dim or item.unit not in _FACTORS[dim]:
                 raise ValueError(f"{key} 字段或单位错误 {item.unit}")
