@@ -161,12 +161,18 @@ def optical(q: FrontendRequest, pin: Device) -> dict:
     used.extend(keys)
     result.update(response=response, current_a=[photocurrent(w, response) for w in q.power.watts()],
                   qe=quantum_efficiency(response, wave))
-    for name in ("cap", "dark", "shunt"):
-        found = [(k, e) for k, e in p.items() if quantity(k) == name and usable(e)
-                 and same(e.bias_v, bias) and (name != "cap" or same(e.freq_hz, q.bandwidth_hz))]
+    for name in ("cap", "dark", "shunt_diff"):
+        # 表列 Rsh 未必是工作点的局部微分电阻，不能仅凭反偏数值相同而映射。
+        related = [(k, e) for k, e in p.items() if quantity(k) == name and same(e.bias_v, bias)
+                   and (name != "cap" or same(e.freq_hz, q.bandwidth_hz))]
+        conflicts = [f"{k} ({e.ref})" for k, e in related if e.conflict]
+        if conflicts:
+            gaps.append(f"{name} 测试条件冲突，停用 " + "、".join(conflicts))
+            continue
+        found = [(k, e) for k, e in related if usable(e)]
         if len(found) == 1:
             key, value = found[0]
-            result[name] = value.si
+            result["shunt" if name == "shunt_diff" else name] = value.si
             used.append(key)
         else:
             gaps.append(f"{name} 无唯一同反偏、温度及相应测试频率的标称数据")

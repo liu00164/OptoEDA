@@ -20,7 +20,8 @@ Link = Annotated[str, Field(pattern=r"^https://[\w.-]+/\S+$")]
 
 _PIN = {
     "diameter": "m", "area": "m2", "reverse_max": "V", "wave_min": "m", "wave_max": "m",
-    "dark": "A", "cap": "F", "shunt": "ohm", "bandwidth": "Hz", "rise": "s", "resp": "A/W",
+    "dark": "A", "cap": "F", "shunt": "ohm", "shunt_diff": "ohm",
+    "bandwidth": "Hz", "rise": "s", "resp": "A/W",
 }
 _AMP = {
     "supply_min": "V", "supply_max": "V", "cm_low": "V", "cm_high": "V",
@@ -41,12 +42,23 @@ _FACTORS = {
     "V/sqrtHz": {"nV/sqrtHz": -9, "uV/sqrtHz": -6, "V/sqrtHz": 0},
 }
 _UNITS = {unit: (dim, exp) for dim, units in _FACTORS.items() for unit, exp in units.items()}
+_LIMIT_GRADES = {
+    "reverse_max": {"max", "rated"},
+    "supply_min": {"min", "rated"}, "supply_max": {"max", "rated"},
+    "wave_min": {"nominal", "min"}, "wave_max": {"nominal", "max"},
+    "min_gain": {"min", "rated"},
+    # 共模与摆幅两端可能分别取规格表 MAX 和 MIN 列，也可能由电源轨换算。
+    **{key: {"min", "max", "derived", "rated"}
+       for key in ("cm_low", "cm_high", "swing_low", "swing_high")},
+}
 
 
 def quantity(key: str) -> str:
     if re.fullmatch(r"resp_\d+(?:_(?:min|max))?", key):
         return "resp"
-    return re.sub(r"_(?:min|max|2v5)$", "", key) if key not in _PIN | _AMP else key
+    if key in _PIN or key in _AMP:
+        return key
+    return re.sub(r"_(?:min|max|2v5)$", "", key)
 
 
 class Evidence(SIModel):
@@ -130,9 +142,14 @@ class Device(SIModel):
             raise ValueError("运放合计电容与分量不能并用")
         for key, item in p.items():
             name = quantity(key)
-            if key == "resp" or (key not in _PIN and key not in _AMP
-                                 and key.endswith(("_min", "_max"))
-                                 and key.rsplit("_", 1)[1] != item.grade):
+            if name == "resp" and not re.fullmatch(r"resp_\d+(?:_(?:min|max))?", key):
+                raise ValueError(f"{key} 缺少响应度波长")
+            if key in _LIMIT_GRADES and item.grade not in _LIMIT_GRADES[key]:
+                raise ValueError(f"{key} 不接受 {item.grade} 作为限制条件")
+            if key.endswith("_2v5") and (name not in ("cap", "dark", "bandwidth") or item.bias_v != 2.5):
+                raise ValueError(f"{key} 需标明 2.5 V 反偏并使用对应字段")
+            if (key not in _PIN and key not in _AMP and key.endswith(("_min", "_max"))
+                    and key.rsplit("_", 1)[1] != item.grade):
                 raise ValueError(f"{key} 参数后缀与语义不符")
             dim = (_PIN if self.is_pin else _AMP).get(name)
             if not dim or item.unit not in _FACTORS[dim]:

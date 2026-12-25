@@ -130,3 +130,22 @@ def test_malformed_response_suffix_is_isolated():
     p["resp_1550_min"]["grade"] = "typ"
     with pytest.raises(ValueError):
         validate(row)
+
+
+@pytest.mark.parametrize("key,grade", [
+    ("reverse_max", "typ"), ("wave_min", "curve"), ("supply_max", "typ"),
+    ("supply_min", "max"), ("min_gain", "typ"), ("cm_high", "typ"), ("swing_low", "curve"),
+])
+def test_hard_bounds_require_limit_evidence(key, grade):
+    row = raw() if key in ("reverse_max", "wave_min") else raw("OPA320AIDBVR")
+    row["params"][key]["grade"] = grade
+    with pytest.raises(ValueError, match="限制条件"):
+        validate(row)
+
+
+@pytest.mark.parametrize("key", ["cap_2v5", "dark_2v5", "bandwidth_2v5"])
+def test_bias_label_matches_conditions(key):
+    row = raw("S5971")
+    row["params"][key]["bias_v"] = 3
+    with pytest.raises(ValueError, match="2.5 V"):
+        validate(row)

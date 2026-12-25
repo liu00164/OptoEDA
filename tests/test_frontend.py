@@ -195,3 +195,27 @@ def test_unknown_load_does_not_supply_linear_swing():
     assert row["inputs"]["opamp"]["output_v"] == [.8, 4.9]
     assert "rf" in row["reject"]
     assert trial()["inputs"]["opamp"]["output_v"] is None
+
+
+def test_near_zero_rsh_is_not_differential_resistance():
+    row = trial(other_v=2.51)
+    assert row["inputs"]["shunt_ohm"] is None
+    assert any("shunt_diff" in message for message in row["gaps"])
+    raw = CAT.get(MAIN_PIN).model_dump(mode="json")
+    raw["params"]["shunt_diff"] = dict(
+        value=42, unit="Mohm", grade="typ", temp_c=25, bias_v=.01,
+        ref="fixture", conditions="单测构造的局部微分电阻",
+    )
+    device = Device.model_validate_json(json.dumps(raw))
+    cat = Catalog(records=(device, CAT.get(MAIN_AMP)), errors={})
+    assert trial(other_v=2.51, catalog=cat)["inputs"]["shunt_ohm"] == 42e6
+    assert trial(catalog=cat)["inputs"]["shunt_ohm"] is None
+
+
+def test_conflict_is_reported_at_affected_bias_only():
+    r = trial("S5973", wavelength_nm=850, other_v=5.8)
+    for key in ("cap", "dark"):
+        assert any(f"{key} 测试条件冲突" in gap and "p.1" in gap for gap in r["gaps"])
+    assert r["inputs"]["capacitance"] is r["inputs"]["dark_current_a"] is None
+    at_curve_point = trial("S5973", wavelength_nm=850)
+    assert at_curve_point["inputs"]["capacitance"]["cpd_f"] == 1.7e-12
