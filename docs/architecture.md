@@ -46,8 +46,15 @@ Python 3.12 为目标运行环境。Pydantic 负责校验数据边界，NumPy �
 1. tia_models 复用 units 和 photodiode 校验单位、功率与可选波长。tia_dc 调用光生电流函数后解直流区间，复核标称和公差角点。
 2. tia_compensation 整理 Cin 与反馈支路，估算 GBW。每个外接候选以独立 SmallSignal 调用 tia_frequency，选定后再次求解并导出曲线。
 3. tia_noise 复用 shot_noise_density 和频域相量，给出最低光功率处的分源统计。tia_performance 用零光方差和光生方差斜率求两个端点、检测功率和动态范围。
-4. tia_constraints 统一判定，tia 对局部备选重走计算链。结果保存输入及模型，后续器件库提供附条件的数据，仿真层可读取选定阻容与模型假设。当前没有调用这些外部模块。
+4. tia_constraints 统一判定，tia 对局部备选重走计算链。结果保存输入及模型。核心层不主动调用器件库和仿真层。
 5. examples/tia_design.py 和 examples/tia_sweep.py 负责文件和中文图表。核心层不读写目录、不联网、不导入 Matplotlib。
+
+## 阶段 3 实际调用关系
+
+1. [catalog](../src/optoeda/devices/catalog.py) 从显式 data 路径加载器件，校验字段、来源、条件、重复标识和单位。库以内容指纹标识，未打进 Python wheel。
+2. [matching](../src/optoeda/devices/matching.py) 校验 FrontendRequest，列出澄清项，按电极计算标称反偏。复用 PowerRange、wavelength_to_m、ResponsivityCurve、photocurrent 和 quantum_efficiency，按测试工作点组装 OpAmpParameters 和 InputCapacitance。
+3. [selection](../src/optoeda/devices/selection.py) 的 select_frontend 遍历 PIN 与运放组合。每次独立构造 TIADesignInput，调用 `design_tia(..., alternatives=False)`，禁止把核心的假设备选当作真实器件。保留原始检查、失败输入、已给角点和每次重算摘要。
+4. [命令行](../examples/frontend.py) 负责案例、导出和敏感性复算。[绘图](../examples/frontend_plots.py) 只在指定 `--plots` 时加载。阶段 1、2 的 core 接口及原始示例未变。后续仿真需另行验证模型、端序与加载条件。
 
 ## 关键风险与处理
 

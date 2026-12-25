@@ -2,7 +2,7 @@
 
 OptoEDA 是面向光电探测前端的电路设计助手项目，拟参加嘉立创EDA AI 驱动硬件开发工具生态热身赛的 AI Agent 赛道。目标是把波长、光功率、带宽、供电及输出要求转化为可复核的器件选择、跨阻放大器（TIA）设计、仿真、可编辑原理图和设计报告。
 
-**阶段 2 已实现离线 TIA 理论设计与分析。** 可以从 PIN 响应度和入射功率设计反馈网络，检查摆幅、频率响应、稳定性与分源噪声，并在条件不满足时复算备选方案。见[接口说明](docs/tia-design.md)及[公式评审](docs/formulas.md)。案例使用合成器件参数。真实选型、SPICE、正式 TIA 工程、AI Agent、界面与实物均未验证。
+**阶段 3 已实现离线器件查询和 PIN 与 TIA 联合选型。** [20 款器件](docs/device-sources.md)可追溯到原厂手册。支持按工作条件筛选、重选反馈阻容、追查淘汰原因和导出复算输入。1550 nm 与 850 nm 都有可继续验证的方案，当前证据不足以确认任何组合满足全部指标。见[阶段 3 验收报告](docs/frontend-validation.md)。未执行 SPICE、正式 TIA 工程、AI Agent、界面或实物验证。
 
 参赛话题　#嘉立创EDA AI生态热身赛
 
@@ -33,7 +33,30 @@ py -3.12 -m venv .venv
 | `examples/photodiode.py` | 给定 0.9 A/W 和 1–10 µW，得到光生电流 0.9–9 µA |
 | `examples/smoke.py` | 校验无量纲向量并输出 `norm([3, 4]) = 5.0` |
 | `examples/check_rc.py` | 使用真实网表的脱敏字段，输出 `RC check passed: R1 and C1, 4 pins, RC_IN and RC_OUT` |
-| `-m pytest -q` | 255 项离线测试通过，含 7 项 RC 故障反例。测试不会打开 EDA 客户端 |
+| `-m pytest -q` | 336 项离线测试通过，含 7 项 RC 故障反例。测试不会打开 EDA 客户端 |
+
+### 查询真实器件和复算阶段 3
+
+保留源码树中的 data 目录。使用[联合选型接口](docs/frontend.md)可传入自己的请求或限制订货号。命令行示例按脚本所在目录定位库，默认离线运行。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 examples/frontend.py --list
+.\.venv\Scripts\python.exe -X utf8 examples/frontend.py --part G15553-003C
+.\.venv\Scripts\python.exe -X utf8 examples/frontend.py --case A_auto_300K
+.\.venv\Scripts\python.exe -X utf8 examples/frontend.py --case A_auto
+.\.venv\Scripts\python.exe -X utf8 examples/frontend.py --case B_auto
+.\.venv\Scripts\python.exe -X utf8 examples/frontend.py --case C_clarify
+.\.venv\Scripts\python.exe -X utf8 examples/frontend.py
+```
+
+| 案例 | 可复核结果 |
+| --- | --- |
+| A_auto_300K | 1550 nm 原需求。50 对超出已列光谱范围，另 50 对证据不足 |
+| A_auto | 25 °C 条件试算。G15553-003C 与 OPA365AIDBVR 取 180 kΩ、外接 0.7 pF 时约 1.524 MHz |
+| B_auto | 25 °C、850 nm。S5971 的绝对响应度插值为 0.605 A/W，另有 330 kΩ 与 300 kΩ 的读图偏差对照 |
+| C_clarify | 返回需要澄清的输出基准 target，保留光生电流估算 |
+
+不带参数时执行 19 个场景并写入新的 `outputs/frontend-*` 目录。安装下方 plot 依赖后加 `--plots` 可生成三张中文图。表中带宽为单主极点电路计算，已知噪声分量不足以判定总噪声、SNR 或动态范围。
 
 ### 复算阶段 2 的 TIA
 
@@ -107,7 +130,7 @@ print([(c.name, c.status, c.reason) for c in result.checks if c.status != "PASS"
 | --- | --- |
 | [需求](docs/requirements.md) · [架构](docs/architecture.md) · [公式](docs/formulas.md) | 输入条件、模块边界、设计依据与手算基准 |
 | [开发路线](ROADMAP.md) · [验收表](docs/acceptance.md) · [变更记录](CHANGELOG.md) | 计划、实测进度及交付要求 |
-| [src/optoeda](src/optoeda/) | `core` 负责物理量校验和计算，其余子包按路线图实现 |
+| [src/optoeda](src/optoeda/) | `core` 负责物理量校验和计算，`devices` 负责器件证据、条件匹配与组合复算 |
 | [data](data/) · [examples](examples/) · [tests](tests/) · [outputs](outputs/) | 数据登记说明、示例、测试及本地输出 |
 
 后续由 AI 负责需求澄清与工具编排，Python 负责确定性计算。核心算法统一使用 SI 单位，分别记录理论、仿真及实物验证结果。开发约定见 [AGENTS.md](AGENTS.md)。
@@ -120,6 +143,7 @@ print([(c.name, c.status, c.reason) for c in result.checks if c.status != "PASS"
 | 2026-12-18 | 完成 Python 骨架与 RC 工具验证 | 环境、器件编辑、严格 DRC、网表及反例测试。人工复核待完成 |
 | 2026-12-19 | 立项通过，完成阶段 1 计算与示例 | 公式手算、单位、曲线、散粒噪声及异常输入，116 项离线测试通过 |
 | 2026-12-20 | 完成阶段 2 理论设计和 A–D 验证 | 255 项离线测试通过，单独复核运行数据和中文图表 |
+| 2026-12-24 至 25 | 完成阶段 3 器件库与条件选型 | 20 款、355 条参数，336 项测试通过，独立副本对比 46 个文件一致 |
 
 ## 提交约定
 
