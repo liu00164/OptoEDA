@@ -58,8 +58,19 @@ def _compare(data, r, macro):
     return checks, engineering
 
 
-def simulate(folder, tool, snapshot, *, calibrated, library=None):
-    """调用方先验证选型快照。固定解在这里再次从输入独立计算。"""
+def simulate(folder, tool, snapshot, *, calibrated, library=None, catalog=None):
+    """区分阶段 2 合成输入与按当前器件库重放的阶段 3 快照。"""
+    if snapshot.get("pin") or "catalog_version" in snapshot:
+        from .binding import verify_candidate
+        if catalog is None:
+            raise ValueError("真实候选必须提供当前器件库")
+        snapshot = verify_candidate(snapshot, catalog)
+        if snapshot["blocked"]:
+            raise ValueError(str(snapshot["blocked"]))
+    else:
+        from .netlist import freeze_design
+        if freeze_design(snapshot["inputs"]) != snapshot:
+            raise ValueError("合成输入与快照不符")
     r = design_tia(snapshot["fixed_inputs"], alternatives=False)
     validate(r)
     if r.model_dump(mode="json") != snapshot["theory"]:
@@ -67,6 +78,8 @@ def simulate(folder, tool, snapshot, *, calibrated, library=None):
     x = r.inputs
     macro = library is not None
     temp = x.noise.temperature_k - 273.15
+    if macro and (library.part != snapshot["amp"] or temp != 25 or x.supply_v != (0, 5)):
+        raise ValueError("厂商型号、温度或供电与预验证条件不符")
     folder.mkdir(parents=True, exist_ok=False)
     dump(folder/"design.json", snapshot)
     dump(folder/"model.json", dict(
@@ -74,7 +87,10 @@ def simulate(folder, tool, snapshot, *, calibrated, library=None):
         amp=library.metadata if macro else "F-09 单极点，理想输出，无电源电流及限幅模型",
         nodes={"ground": "0", "reference": "ref", "supply": "vdd", "inverting": "sum",
                "output": "out", "feedback": ["sum", "out"], "load": ["out", "0"]},
-        temp_c=temp, temp_k=x.noise.temperature_k, parameters=r.model.model_dump(),
+        package_pins=({k: v["pins"] for k, v in snapshot["evidence"].items()}
+                      if snapshot.get("pin") else None),
+        case_pin="2 Case 独立，未建模，屏蔽接法待复核" if snapshot.get("pin") == "S5971" else None,
+        temp_c=temp, temp_k=x.noise.temperature_k, theory_parameters=r.model.model_dump(),
         approximations=r.dc.assumptions,
         noise="光、暗散粒及参考和偏置白谱用独立热噪声转换。"
               + ("运放内部及负载噪声按宏模型，不作同源比较。" if macro else
