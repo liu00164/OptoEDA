@@ -49,6 +49,11 @@ def _compare(data, r, macro):
             checks[side+"_grid"] = bool(abs(a["duration_s"]-b["duration_s"]) <= 2e-9
                                         and abs(a["overshoot_v"]-b["overshoot_v"]) <= .001)
         checks["steady"] = max(errors) <= .001
+        if "zero" in data:
+            zero = data["zero"]["out_v"]
+            peak = max(abs(tr[k]-zero) for k in ("min_v", "max_v"))
+            engineering.update(transient_peak_v=peak, transient_margin_v=r.inputs.target_v-peak,
+                               transient_exceeds=peak > r.inputs.target_v)
     for name in ("noise_low", "noise_high"):
         if name in data and name+"_coarse" in data:
             a, b = data[name], data[name+"_coarse"]
@@ -91,6 +96,13 @@ def simulate(folder, tool, snapshot, *, calibrated, library=None, catalog=None):
                       if snapshot.get("pin") else None),
         case_pin="2 Case 独立，未建模，屏蔽接法待复核" if snapshot.get("pin") == "S5971" else None,
         temp_c=temp, temp_k=x.noise.temperature_k, theory_parameters=r.model.model_dump(),
+        stimulus=dict(ac_a=measure.AC_A, power_w=x.power.watts(), photo_a=[r.dc.i_min_a, r.dc.i_max_a]),
+        feedback=x.feedback.model_dump(), capacitance=x.capacitance.model_dump(),
+        nominal_pole_hz=x.opamp.gbw_hz/x.opamp.a0 if not macro else None,
+        source_limits={"pin_shunt": "独立微分支路" if x.shunt_ohm else "未知，按开路近似",
+                       "dc_bias": "由模型决定" if macro else
+                       "偏流和失调未给方向时在线性诊断中忽略",
+                       "supply": "Vdd 给 PIN 和宏模型供电，理想缓冲器不从 Vdd 取电"},
         approximations=r.dc.assumptions,
         noise="光、暗散粒及参考和偏置白谱用独立热噪声转换。"
               + ("运放内部及负载噪声按宏模型，不作同源比较。" if macro else

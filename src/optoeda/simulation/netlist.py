@@ -52,6 +52,8 @@ def validate(r: TIADesignResult):
             or x.opamp.extra_poles_hz or x.rf_ohm is None or x.feedback.external_f is None
             or x.capacitance.cdiff_f is None or not x.bandwidth_hz):
         raise ValueError("要求单电源、阳极求和、阴极接正轨、零光基准及完整单极点工作条件")
+    if x.rf_ohm < x.rf_min_ohm or (x.rf_max_ohm is not None and x.rf_ohm > x.rf_max_ohm):
+        raise ValueError("固定 Rf 超出指定阻值范围")
     lo, hi = x.power.watts()
     if hi <= lo or not lo:
         raise ValueError("阶跃需要两个不同的正功率")

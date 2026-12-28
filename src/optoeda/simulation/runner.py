@@ -49,6 +49,8 @@ def read_raw(path: Path):
             flag = fields["Flags"]
             if min(cols, rows) <= 0 or flag not in {"real", "complex"} or name in plots:
                 raise ValueError("raw 维度、复数标识或 plot 重复")
+            if (name == "AC Analysis") != (flag == "complex"):
+                raise ValueError("plot 与复相量标识不符")
             names = []
             for j in range(cols):
                 index, label, unit, *_ = next(lines).lower().split()
@@ -94,7 +96,8 @@ def inspect_log(log, temperature_c):
     temps = re.findall(r"at TEMP\s*=\s*([+\d.eE-]+)", log)
     if re.search(r"(?im)^\s*(?:fatal|error|panic|doAnalyses:)|aborted|singular matrix|"
                  r"timestep too small|no convergence|failed to converge|not converg|"
-                 r"unknown subckt|simulation interrupted|no simulations run", log):
+                 r"unknown subckt|simulation interrupted|no simulations run|"
+                 r"(analysis|transient op|operating point) failed", log):
         raise ValueError("求解或模型加载异常，见 run.log")
     if not temps or any(abs(float(t) - temperature_c) > 1e-5 for t in temps):
         raise ValueError(f"未确认仿真温度 {temps} °C")
@@ -135,7 +138,7 @@ def execute(folder, tool, deck, temp_c, evaluate, *, timeout=45, library=None):
     except subprocess.TimeoutExpired as exc:
         stdout, stderr = exc.stdout or b"", exc.stderr or b""
         record["error"] = f"TimeoutExpired {exc}"
-    except (ValueError, ArithmeticError, KeyError, OSError, IndexError) as exc:
+    except (ValueError, ArithmeticError, KeyError, OSError, IndexError, TypeError, RuntimeWarning) as exc:
         record["error"] = f"{type(exc).__name__} {exc}"
     finally:
         (folder / "stdout.txt").write_bytes(stdout)

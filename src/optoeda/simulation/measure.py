@@ -61,7 +61,7 @@ def op(path, plots, r, point):
              reverse_v=vdd-node, out_v=out, from_supply_a=-supply_i, feedback_a=feedback,
              load_a=out/x.load_ohm, drive_a=drive, theory_v=expected, error_v=out-expected)
     save(path, **m)
-    return m | dict(swing_verified=a.output_v is not None, drive_verified=a.drive_a is not None)
+    return m | dict(swing_limit_supplied=a.output_v is not None, drive_limit_supplied=a.drive_a is not None)
 
 
 def dc_gain(plots):
@@ -81,10 +81,17 @@ def crossings(f, mag, z0):
         raise ValueError("增益不支持 dB 计量")
     y = 20*np.log10(sqrt(2)*mag/abs(z0))
     hits = []
-    for j in np.flatnonzero((y[:-1] >= 0) != (y[1:] >= 0)):
-        t = y[j] / (y[j]-y[j+1])
-        hits.append(dict(hz=float(f[j]*(f[j+1]/f[j])**t), down=bool(y[j+1] < 0),
-                         lower_hz=float(f[j]), upper_hz=float(f[j+1])))
+    # 跳过阈值上的点看两侧符号，排除相切。连续等值区没有唯一交点。
+    nonzero = np.flatnonzero(abs(y) > 1e-12)
+    for j, k in zip(nonzero[:-1], nonzero[1:], strict=True):
+        if (y[j] < 0) == (y[k] < 0):
+            continue
+        if k-j > 2:
+            raise ValueError("半功率平台，交点不唯一")
+        t = y[j] / (y[j]-y[k])
+        hz = f[j+1] if k-j == 2 else f[j]*(f[k]/f[j])**t
+        hits.append(dict(hz=float(hz), down=bool(y[k] < 0),
+                         lower_hz=float(f[j]), upper_hz=float(f[k])))
     if not hits or not hits[0]["down"] or y[-1] > -3:
         raise ValueError("无首次下降交点或衰减段不足")
     return hits
@@ -97,13 +104,13 @@ def ac(path, plots, r, z0, fine):
     if not np.iscomplexobj(z) or z[0].real >= 0 or abs(z[0]/z0-1) > .001:
         raise ValueError("缺相量、符号不符或低频未逼近 .tf")
     mag = abs(z)
+    hits = crossings(f, mag, z0)
     angle = phase(z)
     theory = transfer(r.model, f).zt
     delta = (angle - phase(theory) + 180) % 360 - 180
     save(path, frequency_hz=f, real_ohm=z.real, imag_ohm=z.imag, magnitude_ohm=mag,
          db_ohm=20*np.log10(mag), phase_deg=angle, theory_ohm=abs(theory),
          theory_phase_deg=phase(theory), phase_error_deg=delta)
-    hits = crossings(f, mag, z0)
     peak = int(mag.argmax())
     target = r.inputs.bandwidth_hz
     bracket = hits[0]
@@ -199,7 +206,8 @@ def noise(path, plots, r=None, *, high=False, fine=True, gain=None, macro=False)
     save(path, frequency_hz=f, asd_v_sqrt_hz=v, psd_v2_hz=v**2,
          input_asd_a_sqrt_hz=i, cumulative_v=cumulative)
     info = dict(rms_v=rms, tool_v=total, input_rms_a=irms, tool_a=itotal,
-                integral_relative=rms/total-1, dc_equivalent_a=rms/abs(gain) if gain else None,
+                integral_relative=rms/total-1, input_integral_relative=irms/itotal-1,
+                dc_equivalent_a=rms/abs(gain) if gain else None,
                 points=len(f))
     if not r:
         expected = sqrt(4*Boltzmann*300*1e5*(1e7-10))

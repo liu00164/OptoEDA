@@ -241,3 +241,7 @@ $$
 按 [ngspice 47 手册的 PULSE、TRAN](https://ngspice.sourceforge.io/docs/ngspice-47-manual.pdf) 设置光电流，按 F-01 从实测支路电流反算功率。取独立 DC 起终值 $V_a,V_b$，归一化 $x=(V(t)-V_a)/(V_b-V_a)$，首次正向穿越 0.1、0.9 的局部线性插值时刻之差即转换时间。若输出从 2 V 线性降到 1 V 历时 100 ns，则阈值是 1.9、1.1 V，转换 80 ns。超调或下冲为 $\max(0,\max x-1)|V_b-V_a|$，振铃以首次到达目标后显著的交替极值记录。建立按从输入边沿开始到最后一次超出 ±1% 步幅后的首个带内点，要求后续持续在带内且覆盖末尾稳态窗口。窗内最大绝对 DC 偏差另列。未到阈值、无末态或零步幅不猜测。
 
 **预设软件误差预算**。同模型 DC 和稳态各 ≤1 mV，低频跨阻和半功率带宽相对差各 ≤1%，同源积分 RMS ≤2%。AC、噪声扫频加密，瞬态最大步长减半，使用独立解析值、交点括区与两网格差复核。预算不适用于宏模型拟合，不放宽 2 V、1 MHz、0.5 dB 等工程目标。
+
+补充瞬态风险量。沿用 F-06 的零光基准，在 F-18 记录的全部样点上取 $D_{\rm pk}=\max(|V_{\min}-V_o(0)|,|V_{\max}-V_o(0)|)$（V）。这是绝对值函数在区间端点取极大的直接结果。另列 $U-D_{\rm pk}$，如零光 2.5 V、最低 0.45 V、最高 2.4 V、上限 2 V 时余量为 −50 mV。该量随边沿和时间步长改变，只提示过冲风险，保留 F-06 稳态判定。
+
+实现见 [netlist](../src/optoeda/simulation/netlist.py)、[measure](../src/optoeda/simulation/measure.py) 和 [study](../src/optoeda/simulation/study.py)。单点、阈值及故障测试见 [test_spice](../tests/test_spice.py)，选型重放见 [test_spice_binding](../tests/test_spice_binding.py)。
