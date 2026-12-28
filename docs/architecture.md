@@ -56,6 +56,13 @@ Python 3.12 为目标运行环境。Pydantic 负责校验数据边界，NumPy �
 3. [selection](../src/optoeda/devices/selection.py) 的 select_frontend 遍历 PIN 与运放组合。每次独立构造 TIADesignInput，调用 `design_tia(..., alternatives=False)`，禁止把核心的假设备选当作真实器件。保留原始检查、失败输入、已给角点和每次重算摘要。
 4. [命令行](../examples/frontend.py) 负责案例、导出和敏感性复算。[绘图](../examples/frontend_plots.py) 只在指定 `--plots` 时加载。阶段 1、2 的 core 接口及原始示例未变。后续仿真需另行验证模型、端序与加载条件。
 
+## 阶段 4 实际调用关系
+
+1. [binding](../src/optoeda/simulation/binding.py) 按请求、库指纹和唯一型号对重放选择。比较原行、复算摘要和固定阻容解。显式修改按独立变体留存。阶段 2 输入从 [netlist](../src/optoeda/simulation/netlist.py) 的 freeze_design 进入。
+2. [study](../src/optoeda/simulation/study.py) 验证快照，先取三点 DC，再把各自可用工作点交给 .tf、AC、瞬态和噪声。只有噪声依赖独立电阻标定。各项保留独立状态及粗细网格检查。诊断允许保留已知设计失败，不签发工程合格。
+3. netlist 只将有限 SI 参数写入固定模板。[vendor](../src/optoeda/simulation/vendor.py) 限定本地原件指纹和端序，单独预验证。[runner](../src/optoeda/simulation/runner.py) 隔离进程、日志和 ASCII raw。[measure](../src/optoeda/simulation/measure.py) 从原始向量提取带单位的指标和对照列。
+4. [spice.py](../examples/spice.py) 负责命令行、案例、文件及失败摘要，[spice_plots.py](../examples/spice_plots.py) 只读本轮数据。[check_spice.py](../examples/check_spice.py) 独立重跑。core 与 devices 不依赖仿真包。阶段 5 仅读取复核过的 design.json、model.json，并需补充物理封装和屏蔽接法的确认。
+
 ## 关键风险与处理
 
 | 风险 | 检查与处理 |

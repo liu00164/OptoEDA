@@ -2,7 +2,9 @@
 
 OptoEDA 是面向光电探测前端的电路设计助手项目，拟参加嘉立创EDA AI 驱动硬件开发工具生态热身赛的 AI Agent 赛道。目标是把波长、光功率、带宽、供电及输出要求转化为可复核的器件选择、跨阻放大器（TIA）设计、仿真、可编辑原理图和设计报告。
 
-**阶段 3 已实现离线器件查询和 PIN 与 TIA 联合选型。** [20 款器件](docs/device-sources.md)可追溯到原厂手册。支持按工作条件筛选、重选反馈阻容、追查淘汰原因和导出复算输入。1550 nm 与 850 nm 都有可继续验证的方案，当前证据不足以确认任何组合满足全部指标。见[阶段 3 验收报告](docs/frontend-validation.md)。未执行 SPICE、正式 TIA 工程、AI Agent、界面或实物验证。
+**阶段 4 已用 ngspice 47 复现合成 TIA 和 8 组真实参数等效电路。** [验收报告](docs/spice-validation.md)列出直流、交流、瞬态、噪声和交点误差。1550 nm 主例两档寄生均有超过 1 MHz 的电带宽，但 0.1 pF 情形有瞬态越限风险。850 nm 降到 300 kΩ 后余量改善。原厂宏模型因许可待确认尚未运行，无工程合格项。
+
+阶段 3 已实现离线器件查询和 PIN 与 TIA 联合选型。 [20 款器件](docs/device-sources.md)可追溯到原厂手册。支持按工作条件筛选、重选反馈阻容、追查淘汰原因和导出复算输入。1550 nm 与 850 nm 都有可继续验证的方案，当前证据不足以确认任何组合满足全部指标。见[阶段 3 验收报告](docs/frontend-validation.md)。未执行正式 TIA 工程、AI Agent、界面或实物验证。
 
 参赛话题　#嘉立创EDA AI生态热身赛
 
@@ -33,7 +35,20 @@ py -3.12 -m venv .venv
 | `examples/photodiode.py` | 给定 0.9 A/W 和 1–10 µW，得到光生电流 0.9–9 µA |
 | `examples/smoke.py` | 校验无量纲向量并输出 `norm([3, 4]) = 5.0` |
 | `examples/check_rc.py` | 使用真实网表的脱敏字段，输出 `RC check passed: R1 and C1, 4 pins, RC_IN and RC_OUT` |
-| `-m pytest -q` | 336 项离线测试通过，含 7 项 RC 故障反例。测试不会打开 EDA 客户端 |
+| `-m pytest -q` | 422 项离线测试通过，含 7 项 RC 故障反例。测试不会打开 EDA 客户端 |
+
+### 重跑阶段 4 仿真
+
+另备 ngspice 控制台，Windows 使用 `ngspice_con.exe`，其他系统查找 `ngspice`。未在 PATH 时加 `--spice` 和绝对路径。S0 仅用公开材料。最后一条需另安装 `.[plot]` 和中文字体。
+
+~~~powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -X utf8 examples/spice.py --case S0
+& $py -X utf8 examples/check_spice.py
+& $py -X utf8 examples/spice.py --case all --plots
+~~~
+
+S0 预期带宽约 1.655 MHz，低端已建模白谱约 279.715 µV RMS。独立入口先实跑受控失败，再核对 13 份网表的重跑数据。每次在 outputs 下新建目录，先看 report.md、comparison.csv，再查分项 raw 和日志。见[使用说明](docs/spice.md)和[原厂模型边界](docs/spice-models.md)。
 
 ### 查询真实器件和复算阶段 3
 
@@ -130,7 +145,7 @@ print([(c.name, c.status, c.reason) for c in result.checks if c.status != "PASS"
 | --- | --- |
 | [需求](docs/requirements.md) · [架构](docs/architecture.md) · [公式](docs/formulas.md) | 输入条件、模块边界、设计依据与手算基准 |
 | [开发路线](ROADMAP.md) · [验收表](docs/acceptance.md) · [变更记录](CHANGELOG.md) | 计划、实测进度及交付要求 |
-| [src/optoeda](src/optoeda/) | `core` 负责物理量校验和计算，`devices` 负责器件证据、条件匹配与组合复算 |
+| [src/optoeda](src/optoeda/) | `core` 负责物理量校验和计算，`devices` 负责器件证据、条件匹配与组合复算，`simulation` 负责网表、求解与波形比较 |
 | [data](data/) · [examples](examples/) · [tests](tests/) · [outputs](outputs/) | 数据登记说明、示例、测试及本地输出 |
 
 后续由 AI 负责需求澄清与工具编排，Python 负责确定性计算。核心算法统一使用 SI 单位，分别记录理论、仿真及实物验证结果。开发约定见 [AGENTS.md](AGENTS.md)。
@@ -144,6 +159,7 @@ print([(c.name, c.status, c.reason) for c in result.checks if c.status != "PASS"
 | 2026-12-19 | 立项通过，完成阶段 1 计算与示例 | 公式手算、单位、曲线、散粒噪声及异常输入，116 项离线测试通过 |
 | 2026-12-20 | 完成阶段 2 理论设计和 A–D 验证 | 255 项离线测试通过，单独复核运行数据和中文图表 |
 | 2026-12-24 至 25 | 完成阶段 3 器件库与条件选型 | 20 款、355 条参数，336 项测试通过，独立副本对比 46 个文件一致 |
+| 2026-12-27 至 28 | 阶段 4 等效电路批处理与故障隔离 | 422 项离线测试通过，ngspice 47 主运行 118 次成功、1 次预期失败。副本 491 个向量逐点一致 |
 
 ## 提交约定
 

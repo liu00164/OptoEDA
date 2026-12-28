@@ -48,4 +48,26 @@ G15553 第 1 页的 1.55 µm 响应度典型 1.1 A/W，下限 0.9 A/W。第 2 �
 
 TI OPA320 第 7–8 页默认负载接电源中点。产品页的 65 mA 对应表中短路值，不能充当线性驱动能力。OPA356 的 450 MHz 是闭环频宽，OPA858 要求最低增益 7。ADI 的 AD8615 表 1 使用 V/mV，ADA4528-1 表 3 分别列出 3.4 MHz 增益带宽积、4 MHz 单位增益交越与 6.5 MHz 闭环带宽。ADA4805-1 未由 105 MHz 闭环指标反填 GBW。
 
-PIN 产品页未核实可用宏模型。TI 产品页列出 PSpice 下载，ADI 的 .cir 链接引向许可页。型号对应链接及已知版本见每条 model。尚未核对端序、许可完整条款或执行兼容性测试。未确认立创编号，不作价格和库存判断。
+阶段 3 仅登记模型线索。PIN 产品页未核实可用宏模型。TI 产品页列出 PSpice 下载，ADI 的 .cir 链接引向许可页。型号对应链接及当时版本见每条 model。阶段 4 另见[模型核查与端序](spice-models.md)。未确认立创编号，不作价格和库存判断。
+
+## 阶段 4 工作点补核
+
+2026-12-27 重新打开上表四款相关器件的产品页与手册，核对电气表、曲线及封装图。手册版本号与库内一致。以下是 25 °C 条件试算的证据边界，未改动器件 JSON。
+
+### PIN 的偏置与光功率
+
+- [G15553-003C 产品页](https://www.hamamatsu.com/us/en/product/optical-sensors/infrared-detector/ingaas-photodiode/G15553-003C.html)与 [KIRD1140E01 第 1–2 页](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/g15553_series_kird1140e.pdf#page=1)在 1550 nm 给出典型响应度 1.1 A/W，表列下限 0.9 A/W。该行未标反偏和上限。KIRDB0636EA 的响应度温度系数只对应 0 V，暗流温度系数对应 1 V。10 mV 下的 1000 MΩ 典型并联电阻不能代替 2.5 V 微分电阻。2.5 V 处沿 KIRDB0693EA、KIRDB0694EA 读暗流约 73 pA、端电容约 6.1 pF。第 3 页 KIRDA0273EB 右侧视图中光敏面朝左，上焊端为阳极，下焊端为阴极，未标数字脚号。
+- [S5971 产品页](https://www.hamamatsu.com/us/en/product/optical-sensors/photodiodes/si-photodiodes/S5971.html)标的是 780 nm、0.55 A/W。[KPIN1025E10 第 2–3 页](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/s5971_etc_kpin1025e.pdf#page=2)中 KPINB0157EB 为 25 °C 典型绝对谱，未标反偏。沿用 840、860 nm 读数插值得 850 nm 约 0.605 A/W。0.625 A/W 是读图上偏试算，不能当规格上限。2.5 V 处沿 KPINB0161EA、KPINB0162EA 读暗流约 21 pA、端电容约 7.2 pF。KPINB0160EC 的测量条件为 830 nm、50 Ω。第 4 页 ① KPINA0022EB 明示 1 阴极、2 外壳、3 阳极。
+
+两款端电容均按 1 MHz 下整件典型曲线使用，估读误差见原始 JSON。未核实同偏压的独立结电容分量、局部微分电阻或响应度上限，也未找到 300 K 的同条件绝对响应度。两款均缺覆盖指定光斑和 1–10 µW 的同工作点线性规格。滨松[化合物半导体光传感器技术说明第 4–5 页](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/compound_kird9004e.pdf#page=4)图 1-6 使用 1.3 µm、零反偏和 2 Ω，图 1-7 可核对反偏方向。[Si 光电二极管技术说明第 4–5 页](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/si_pd_kspd9001e.pdf#page=4)图 2-6(b) 解释了闭环输入阻抗与反馈电阻的区别，图 2-7 是 S1223 示例。两份说明都提示小光斑可能影响线性。
+
+### 运放的负载与稳定性
+
+两款单通道 DBV 五脚器件俯视均为 1 输出、2 负电源、3 同相输入、4 反相输入、5 正电源，见 [OPA365 第 4 页图 6-1](https://www.ti.com/lit/ds/symlink/opa365.pdf#page=4)和 [OPA320 第 4 页 §5](https://www.ti.com/lit/ds/symlink/opa320.pdf#page=4)。勿套用 OPA320S 的六脚图。两份电气表的默认 10 kΩ 负载均接电源中点。
+
+| 型号 | 摆幅与驱动 | 频响与稳定性 |
+| --- | --- | --- |
+| OPA365AIDBVR | [SBOS365G 第 6–7 页 §7.6](https://www.ti.com/lit/ds/symlink/opa365.pdf#page=6)的距轨 10 mV 典型、20 mV 最大对应 5.5 V 供电。第 9 页图 7-7 给 ±1.1、±2.75 V 典型输出曲线。第 15 页图 8-4 另用负电源下拉 | [第 14 页 §8.3.3](https://www.ti.com/lit/ds/symlink/opa365.pdf#page=14)讨论单位增益缓冲器驱动约 1 nF 纯容性负载，图 8-3 在输出与对地阻容之间串入隔离电阻。第 10 页图 7-15 给出超调随负载和增益的变化 |
+| OPA320AIDBVR | [SBOS513F 第 7–8 页 §6.7](https://www.ti.com/lit/ds/symlink/opa320.pdf#page=7)在 25 °C、10 kΩ 下给出距轨 10 mV 典型、20 mV 最大。第 12 页图 18 标明 8 脚 VSSOP、±2.75 V，不能直接用于五脚 DBV | 第 8 页 47° 典型 PM 对应 5 V、50 pF。[第 19 页 §7.3.8](https://www.ti.com/lit/ds/symlink/opa320.pdf#page=19)讨论单位增益下约 1 nF 纯容性负载，图 36 含串联隔离电阻，图 37 为 100 mV 峰峰值阶跃 |
+
+因此两款的 ±65 mA 短路电流、缓冲器电容驱动示例或开环增益测试窗口，都不能证明本次 5 V 单电源、10 kΩ 并联 5 pF 直接对地的 TIA 在线性区工作或具有 60° 相位裕度。逐项处理见[器件证据规范](device-evidence.md)。
