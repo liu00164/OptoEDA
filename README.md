@@ -2,9 +2,11 @@
 
 OptoEDA 是面向光电探测前端的电路设计助手项目，拟参加嘉立创EDA AI 驱动硬件开发工具生态热身赛的 AI Agent 赛道。目标是把波长、光功率、带宽、供电及输出要求转化为可复核的器件选择、跨阻放大器（TIA）设计、仿真、可编辑原理图和设计报告。
 
+**阶段 5 已在嘉立创EDA专业版生成可编辑的 TIA。** 合成 S0 重开 15 脚零差异，严格 DRC 通过。专用副本已检出 R1.1 开路并复查原件。1550 nm、850 nm 条件图已验证换值，D1 器件和封装待核，严格 DRC 未过。F5 部分通过，人工核图待完成。见[运行说明](docs/eda.md)与[验收记录](docs/eda-validation.md)。
+
 **阶段 4 已用 ngspice 47 复现合成 TIA 和 8 组真实参数等效电路。** [验收报告](docs/spice-validation.md)列出直流、交流、瞬态、噪声和交点误差。1550 nm 主例两档寄生均有超过 1 MHz 的电带宽，但 0.1 pF 情形有瞬态越限风险。850 nm 降到 300 kΩ 后余量改善。原厂宏模型因许可待确认尚未运行，无工程合格项。
 
-阶段 3 已实现离线器件查询和 PIN 与 TIA 联合选型。 [20 款器件](docs/device-sources.md)可追溯到原厂手册。支持按工作条件筛选、重选反馈阻容、追查淘汰原因和导出复算输入。1550 nm 与 850 nm 都有可继续验证的方案，当前证据不足以确认任何组合满足全部指标。见[阶段 3 验收报告](docs/frontend-validation.md)。未执行正式 TIA 工程、AI Agent、界面或实物验证。
+阶段 3 已实现离线器件查询和 PIN 与 TIA 联合选型。 [20 款器件](docs/device-sources.md)可追溯到原厂手册。支持按工作条件筛选、重选反馈阻容、追查淘汰原因和导出复算输入。1550 nm 与 850 nm 都有可继续验证的方案，当前证据不足以确认任何组合满足全部指标。见[阶段 3 验收报告](docs/frontend-validation.md)。尚未实现 AI Agent 或界面，未做实物验证。
 
 参赛话题　#嘉立创EDA AI生态热身赛
 
@@ -35,7 +37,7 @@ py -3.12 -m venv .venv
 | `examples/photodiode.py` | 给定 0.9 A/W 和 1–10 µW，得到光生电流 0.9–9 µA |
 | `examples/smoke.py` | 校验无量纲向量并输出 `norm([3, 4]) = 5.0` |
 | `examples/check_rc.py` | 使用真实网表的脱敏字段，输出 `RC check passed: R1 and C1, 4 pins, RC_IN and RC_OUT` |
-| `-m pytest -q` | 422 项离线测试通过，含 7 项 RC 故障反例。测试不会打开 EDA 客户端 |
+| `-m pytest -q` | 698 项离线测试通过，含 276 项阶段 5 测试和原 RC 反例。测试不启动 EDA 或 ngspice |
 
 ### 重跑阶段 4 仿真
 
@@ -133,11 +135,34 @@ print([(c.name, c.status, c.reason) for c in result.checks if c.status != "PASS"
 
 使用自己的数据时，按 [Python 示例](examples/photodiode.py)构建 `ResponsivityCurve`，为每段连续覆盖的曲线提供 `source`、`conditions` 和波长严格递增的 `points` 元组。每个点为 `(波长 m, 绝对响应度 A/W)`。调用方须核对曲线出处和适用条件。[核心接口表](docs/formulas.md)列出反求响应度、效率换算及噪声函数。
 
-### 在嘉立创EDA 中复现
+### 在嘉立创EDA 中复现阶段 5 TIA
+
+先运行离线检查。成功样本应返回 0，故障样本应返回 1 并指出 R1.1 的 SUM 变为空网名。命令每次打印新的证据目录。
+
+~~~powershell
+$py = ".\.venv\Scripts\python.exe"
+$cli = "examples/eda/tia.py"
+& $py -X utf8 $cli --help
+& $py -X utf8 $cli expect --case S0
+& $py -X utf8 $cli check tests/fixtures/tia_good.json --readback tests/fixtures/tia_readback.json
+& $py -X utf8 $cli check tests/fixtures/tia_fault.json --readback tests/fixtures/tia_readback.json
+~~~
+
+真实验证需已连接且为 `HALF_OFFLINE` 的国区专业版客户端，系统库可查。按[空白工程要求](docs/eda.md)准备并关闭只含默认 A4 图框的本地文件夹工程，把**整个目录**复制到 `outputs/blank/`。入口名不同时调整变量。下列命令从源码复算，不依赖既往仿真目录。
+
+~~~powershell
+$blank = "outputs/blank/blank.eprj3"
+& $py -X utf8 $cli create $blank --case S0 --exercise
+$LASTEXITCODE
+~~~
+
+成功返回 0。保留打印目录下的整个 `normal/TIA-S0/`，在专业版打开 `TIA-S0.eprj3` → `Schematic1 / P1`。双击 R1、C1 查看 Value，应为 220 kΩ、0.5 pF。在另外的完整副本编辑。等值改写、恢复、单独断开 R1.1、复查良品的证据分别在 `edited/`、`restored/`、`fault/`、`recheck/`。禁止据演示工程采购投板。
+
+### 复现阶段 0 RC 工具验证
 
 启动嘉立创EDA 专业版桌面客户端，准备一个独立的空白 `.eprj3` 文件夹工程，保留默认原理图 `Schematic1 / P1`。按[验证记录](docs/eda-stage0.md)运行 `examples/eda/probe.py`。脚本复制输入工程，在 `outputs/` 的新目录内放置、编辑并连接 R1 与 C1，关闭后重开，检查严格 DRC 及导出网表。系统库需要能解析指定料号。
 
-预期两条网络各有两个引脚。已测试的客户端对默认空白图页给出一条画布配置警告，详见验证记录。RC 样件只验证工具操作，尚未生成 TIA 工程。
+预期两条网络各有两个引脚。已测试的客户端对默认空白图页给出一条画布配置警告，详见验证记录。RC 样件独立保留，不向 TIA 模板导入 RC 器件。
 
 ## 项目结构
 
@@ -145,7 +170,7 @@ print([(c.name, c.status, c.reason) for c in result.checks if c.status != "PASS"
 | --- | --- |
 | [需求](docs/requirements.md) · [架构](docs/architecture.md) · [公式](docs/formulas.md) | 输入条件、模块边界、设计依据与手算基准 |
 | [开发路线](ROADMAP.md) · [验收表](docs/acceptance.md) · [变更记录](CHANGELOG.md) | 计划、实测进度及交付要求 |
-| [src/optoeda](src/optoeda/) | `core` 负责物理量校验和计算，`devices` 负责器件证据、条件匹配与组合复算，`simulation` 负责网表、求解与波形比较 |
+| [src/optoeda](src/optoeda/) | `core` 负责物理量校验和计算，`devices` 负责器件证据、条件匹配与组合复算，`simulation` 负责网表、求解与波形比较，`eda` 负责 TIA 冻结输入、脚位映射、CLI 与重开核验 |
 | [data](data/) · [examples](examples/) · [tests](tests/) · [outputs](outputs/) | 数据登记说明、示例、测试及本地输出 |
 
 后续由 AI 负责需求澄清与工具编排，Python 负责确定性计算。核心算法统一使用 SI 单位，分别记录理论、仿真及实物验证结果。开发约定见 [AGENTS.md](AGENTS.md)。
@@ -160,6 +185,7 @@ print([(c.name, c.status, c.reason) for c in result.checks if c.status != "PASS"
 | 2026-12-20 | 完成阶段 2 理论设计和 A–D 验证 | 255 项离线测试通过，单独复核运行数据和中文图表 |
 | 2026-12-24 至 25 | 完成阶段 3 器件库与条件选型 | 20 款、355 条参数，336 项测试通过，独立副本对比 46 个文件一致 |
 | 2026-12-27 至 28 | 阶段 4 等效电路批处理与故障隔离 | 422 项离线测试通过，ngspice 47 主运行 118 次成功、1 次预期失败。副本 491 个向量逐点一致 |
+| 2026-12-28 至 29 | 阶段 5 本地 TIA 模板、重开与反例 | S0 编辑与断脚实测通过。S1、S3 分别按 180 kΩ、300 kΩ 重开，限条件评审 |
 
 ## 提交约定
 

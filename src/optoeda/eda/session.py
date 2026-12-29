@@ -12,6 +12,7 @@ from threading import Lock
 OUTPUTS = Path(__file__).resolve().parents[3] / "outputs"
 WRITES = {"place", "edit", "restore", "fault"}
 ACTIONS = WRITES | {"blank", "export"}
+PAGE_KEYS = ("sheetId", "pageId")
 
 
 def _project(path):
@@ -51,6 +52,16 @@ class Client:
         self.js = Path(js).resolve()
         self.log = Path(log)
         self._lock = Lock()
+        self._pages: dict[Path, dict[str, str]] = {}
+
+    def _check_page(self, project, args, *, bind=False):
+        """同一入口从首次成功就绪起固定图页。projectId 只在单次会话内有效。"""
+        with self._lock:
+            if bind:
+                self._pages.setdefault(project, {key: args[key] for key in PAGE_KEYS})
+            for key, expected in self._pages.get(project, {}).items():
+                if args[key] != expected:
+                    raise RuntimeError(f"{key} 与该工程首次就绪时不符")
 
     def _record(self, **fields):
         with self._lock:
@@ -167,7 +178,7 @@ class Client:
             if time.monotonic() >= end:
                 raise TimeoutError("等待工程和原理图页就绪超时")
             time.sleep(.5)
-        for key in ("sheetId", "pageId", "projectId"):
+        for key in (*PAGE_KEYS, "projectId"):
             value = result.get(key)
             if not isinstance(value, str) or not value.strip() or (key in args and args[key] != value):
                 raise RuntimeError(f"ready {key} 与目标不符")
@@ -194,6 +205,9 @@ class Client:
             raise
         if write and result.get("persisted") is not True:
             raise RuntimeError("未确认持久化完成，persisted 非 true")
+        for key in PAGE_KEYS:
+            if result.get(key) != args[key]:
+                raise RuntimeError(f"{args['action']} 业务返回 {key} 缺失或与目标不符")
         return result
 
     def run(self, project: Path, args: dict) -> dict:
@@ -203,10 +217,11 @@ class Client:
             raise FileNotFoundError(self.js)
         if not isinstance(args, dict) or args.get("action") not in ACTIONS:
             raise ValueError("不支持的 F5 action")
-        for key in ("sheetId", "pageId"):
+        for key in PAGE_KEYS:
             if not isinstance(args.get(key), str) or not args[key].strip():
                 raise ValueError(f"缺少目标 {key}")
         payload = args | {"path": project.as_posix()}
+        self._check_page(project, payload)
         json.dumps(payload, allow_nan=False)
         previous = self._preflight(project)
         opened = self.call("open", "--headless", "true", "--path", project.as_posix())
@@ -218,6 +233,7 @@ class Client:
         try:
             sid = self._owner(opened, project)
             bound = self._ready(sid, payload)
+            self._check_page(project, bound, bind=True)
             if args["action"] in WRITES:
                 self._owner(opened, project)
             return self._perform(sid, bound)

@@ -1,0 +1,191 @@
+{
+  "version": "2.0.0",
+  "components": {
+    "part1": {
+      "props": {
+        "Designator": "D1",
+        "DeviceName": "BPW34S-Z",
+        "Supplier Part": "C67891",
+        "Manufacturer Part": "BPW34S-Z",
+        "Manufacturer": "OSRAM(欧司朗)",
+        "FootprintName": "SENSOR-TH_BPW34S-Z",
+        "Add into BOM": "no"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "A",
+          "net": "SUM",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "number": "2",
+          "name": "C",
+          "net": "VDD",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "part2": {
+      "props": {
+        "Designator": "U1",
+        "DeviceName": "OPA365AIDBVR",
+        "Supplier Part": "C96626",
+        "Manufacturer Part": "OPA365AIDBVR",
+        "Manufacturer": "TI(德州仪器)",
+        "FootprintName": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "Add into BOM": "no"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "OUT",
+          "net": "OUT",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "number": "2",
+          "name": "VS-",
+          "net": "GND",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "3": {
+          "number": "3",
+          "name": "IN+",
+          "net": "VREF",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "number": "4",
+          "name": "IN-",
+          "net": "SUM",
+          "props": {
+            "Pin Number": "4"
+          }
+        },
+        "5": {
+          "number": "5",
+          "name": "VS+",
+          "net": "VDD",
+          "props": {
+            "Pin Number": "5"
+          }
+        }
+      }
+    },
+    "part3": {
+      "props": {
+        "Designator": "R1",
+        "DeviceName": "TD03G2203BT",
+        "Supplier Part": "C667183",
+        "Manufacturer Part": "TD03G2203BT",
+        "Manufacturer": "FH(风华)",
+        "FootprintName": "R0603",
+        "Value": "220kΩ",
+        "Tolerance": "±0.1%"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "OUT",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "part4": {
+      "props": {
+        "Designator": "C1",
+        "DeviceName": "TCC0402COG0R5B500AT",
+        "Supplier Part": "C5448829",
+        "Manufacturer Part": "TCC0402COG0R5B500AT",
+        "Manufacturer": "CCTC(三环)",
+        "FootprintName": "C0402",
+        "Value": "0.5pF",
+        "Temperature Coefficient": "C0G"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "SUM",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "OUT",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "part5": {
+      "props": {
+        "Designator": "J1",
+        "DeviceName": "B-2100S04P-A110",
+        "Supplier Part": "C124378",
+        "Manufacturer Part": "B-2100S04P-A110",
+        "Manufacturer": "Ckmtw(灿科盟)",
+        "FootprintName": "HDR-TH_4P-P2.54-V-M"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "1",
+          "net": "VDD",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "number": "2",
+          "name": "2",
+          "net": "VREF",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "3": {
+          "number": "3",
+          "name": "3",
+          "net": "GND",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "number": "4",
+          "name": "4",
+          "net": "OUT",
+          "props": {
+            "Pin Number": "4"
+          }
+        }
+      }
+    }
+  }
+}

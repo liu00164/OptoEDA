@@ -159,7 +159,7 @@ def _response(*, rf="", cf="SUM"):
         parts[ref] = {"props": props, "pinInfoMap": {
             "1": {"number": "1", "net": first}, "2": {"number": "2", "net": "OUT"}}}
         readback.append({"props": props.copy(), "pins": ["1", "2"]})
-    return dict(ok=True, readback=readback, drc={"strict": True, "issues": []},
+    return dict(ok=True, readback=readback, texts=["S0"], drc={"strict": True, "issues": []},
                 netlist=json.dumps({"version": "2.0.0", "components": parts}),
                 png="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk"
                     "+A8AAQUBAScY42YAAAAASUVORK5CYII=")
@@ -172,7 +172,9 @@ def _response(*, rf="", cf="SUM"):
 def test_only_one_confirmed_break_counts_as_detection(sandbox, monkeypatch, problem):
     source = sandbox / "normal" / "good.eprj3"
     copy = sandbox / "fault" / "bad.eprj3"
-    spec = {"case": "S0", "version": "test", "parts": {
+    source.parent.mkdir()
+    flow.save(source.parent / "readback.json", _response(rf="SUM")["readback"])
+    spec = {"case": "S0", "version": "test", "texts": {"title": "S0"}, "parts": {
         "R1": {"props": {"Value": "220kΩ"}, "pins": {"1": "SUM", "2": "OUT"}},
         "C1": {"props": {"Value": "0.5pF"}, "pins": {"1": "SUM", "2": "OUT"}},
     }}

@@ -102,7 +102,8 @@ if (action === "export") {
     const bytes = new Uint8Array(await png.arrayBuffer());
     let raw = "";
     for (let i=0; i<bytes.length; i+=16384) raw += String.fromCharCode(...bytes.subarray(i, i+16384));
-    return {...base, readback, drc:await drc(), netlist:await file.text(), png:btoa(raw)};
+    const texts = (await eda.sch_PrimitiveText.getAll()).map(t => t.getState_Content());
+    return {...base, readback, texts, drc:await drc(), netlist:await file.text(), png:btoa(raw)};
 }
 if (["place","blank"].includes(action)) {
     requireTrue(!ids.length && !(await eda.sch_PrimitiveWire.getAll()).length &&
@@ -171,7 +172,7 @@ if (["fault","edit","restore"].includes(action)) {
     return {...base, removed, ...await persist()};
 }
 requireTrue(action === "place", "未知写入操作");
-const s3 = spec.case === "S3_300", s0 = spec.case === "S0";
+const s3 = spec.case === "S3_300";
 const lib = await eda.lib_LibrariesList.getSystemLibraryUuid();
 requireTrue(lib, "系统库不可用");
 // 逐件核对本次库数据。纯符号只复用图形，不写入图形来源的器件或封装。
@@ -239,7 +240,10 @@ for (const [ref,[x,y,rotation]] of Object.entries(layout)) {
 await persist();
 await consistent();
 requireTrue((await canvas.getAllPrimitiveId("part")).length === 5, "画布器件未同步");
-for (const [designator, x, y] of [["U1",595,360], ["D1",265,450]]) {
+const visibleNames = [["U1",595,360], ["D1",265,450]];
+// C2989095 默认隐藏 Name。显示实时绑定的 Value，避免只看得到 R1 位号。
+if (s3) visibleNames.push(["R1",550,525]);
+for (const [designator, x, y] of visibleNames) {
     const {primitiveId} = await details({designator});
     checked(await comp.updateAttribute({...page,primitiveId,key:"Name",x,y,rotation:0,valueVisible:true}));
 }
@@ -271,26 +275,12 @@ await wire("GND",[765,410],P("J1.3"));
 for (const i of [1,4]) {
     requireTrue(wires[i].id === wires[i+1].id && wires[i].id === wires[i+2].id, "反馈分网");
 }
-const title = s0 ? "S0    /    合成案例 B    /    300 K" :
-    s3 ? "S3_300    /    850 nm    /    25 °C" : spec.case+"    /    1550 nm    /    25 °C";
-const labels = [
-    [140,740,"OptoEDA    /    PIN 跨阻放大器      "+title],
-    [140,705,s0 ? "合成验证    D1、U1 仅用于连通演示。BPW34S-Z 不适用于 1550 nm。" :
-        s3 ? "条件评审    目标 S5971。外壳屏蔽接法及 TO-18 封装待核，禁止投板。" :
-        "条件评审    目标 G15553-003C。D1 为通用符号，端号由项目定义，封装待核。"],
-    [145,535,"01    光电输入"],
-    [145,505,"光电流 K → A，光增强时输出下降"],
-    [240,355,s3 ? "1 K     3 A     2 Case 待核" : "2 K (C)                 1 A"],
-    [790,635,"02    反馈支路"],
-    [790,608,"C1 只装外接 Cf，R1 为 Rf"],
-    [790,585,"寄生 "+(spec.case === "S1_parasitic" ? "0.2" : "0.1")+" pF 仅用于模型"],
-    [145,250,"VDD   +5 V        VREF   低阻 2.5 V        GND   0 V"],
-    [145,222,"OUT 对地外接 10 kΩ ∥ 5 pF，仅加载一次"],
-    [145,194,"零光基准    |Vout − Vdark| ≤ 2 V，瞬态另核"],
-    [800,325,"03    外部接口  J1"],
-    [800,290,"1   +5 V         2   VREF"],
-    [800,267,"3   GND          4   OUT"],
-];
+const textPositions = {
+    title:[140,740], warning:[140,705], input:[145,535], direction:[145,505], polarity:[240,355],
+    feedback:[790,635], branch:[790,608], parasitic:[790,585], supply:[145,250], load:[145,222],
+    limit:[145,194], header:[800,325], power:[800,290], output:[800,267],
+};
+const labels = Object.entries(spec.texts).map(([key,text]) => [...textPositions[key],text]);
 requireTrue(await eda.sch_Document.save(), "导线保存失败");
 await persist();
 // 4.1.128 的画布 create 文本缺少 strikeout。使用带完整格式字段的 Source 接口。

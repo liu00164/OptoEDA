@@ -1,0 +1,183 @@
+[
+  {
+    "props": {
+      "Designator": "D1",
+      "Supplier Part": "C67891",
+      "Manufacturer Part": "BPW34S-Z",
+      "Manufacturer": "OSRAM(欧司朗)",
+      "FootprintName": "SENSOR-TH_BPW34S-Z",
+      "Add into BOM": "no"
+    },
+    "symbol": "BPW34S-Z",
+    "pads": {
+      "1": [
+        -120.08,
+        0
+      ],
+      "2": [
+        120.08,
+        0
+      ]
+    },
+    "pins": [
+      "2",
+      "1"
+    ],
+    "pin_names": {
+      "1": "A",
+      "2": "C"
+    },
+    "active_nc": []
+  },
+  {
+    "props": {
+      "Designator": "U1",
+      "Supplier Part": "C96626",
+      "Manufacturer Part": "OPA365AIDBVR",
+      "Manufacturer": "TI(德州仪器)",
+      "FootprintName": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+      "Add into BOM": "no"
+    },
+    "symbol": "OPA365AIDBVR",
+    "pads": {
+      "1": [
+        51.185,
+        -37.4
+      ],
+      "2": [
+        51.185,
+        0
+      ],
+      "3": [
+        51.185,
+        37.4
+      ],
+      "4": [
+        -51.185,
+        37.4
+      ],
+      "5": [
+        -51.185,
+        -37.4
+      ]
+    },
+    "pins": [
+      "2",
+      "5",
+      "1",
+      "4",
+      "3"
+    ],
+    "pin_names": {
+      "1": "OUT",
+      "2": "VS-",
+      "3": "IN+",
+      "4": "IN-",
+      "5": "VS+"
+    },
+    "active_nc": []
+  },
+  {
+    "props": {
+      "Designator": "R1",
+      "Supplier Part": "C667183",
+      "Manufacturer Part": "TD03G2203BT",
+      "Manufacturer": "FH(风华)",
+      "FootprintName": "R0603",
+      "Value": "220kΩ",
+      "Tolerance": "±0.1%"
+    },
+    "symbol": "TD03G2203BT",
+    "pads": {
+      "1": [
+        -29.66,
+        0
+      ],
+      "2": [
+        29.66,
+        0
+      ]
+    },
+    "pins": [
+      "2",
+      "1"
+    ],
+    "pin_names": {
+      "1": "1",
+      "2": "2"
+    },
+    "active_nc": []
+  },
+  {
+    "props": {
+      "Designator": "C1",
+      "Supplier Part": "C5448829",
+      "Manufacturer Part": "TCC0402COG0R5B500AT",
+      "Manufacturer": "CCTC(三环)",
+      "FootprintName": "C0402",
+      "Value": "0.5pF",
+      "Temperature Coefficient": "C0G"
+    },
+    "symbol": "TCC0402COG0R5B500AT",
+    "pads": {
+      "1": [
+        -16.54,
+        0
+      ],
+      "2": [
+        16.54,
+        0
+      ]
+    },
+    "pins": [
+      "1",
+      "2"
+    ],
+    "pin_names": {
+      "1": "1",
+      "2": "2"
+    },
+    "active_nc": []
+  },
+  {
+    "props": {
+      "Designator": "J1",
+      "Supplier Part": "C124378",
+      "Manufacturer Part": "B-2100S04P-A110",
+      "Manufacturer": "Ckmtw(灿科盟)",
+      "FootprintName": "HDR-TH_4P-P2.54-V-M"
+    },
+    "symbol": "Header-Male-2.54_1x4",
+    "pads": {
+      "1": [
+        -150,
+        0
+      ],
+      "2": [
+        -50,
+        0
+      ],
+      "3": [
+        50,
+        0
+      ],
+      "4": [
+        150,
+        0
+      ]
+    },
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "pin_names": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4"
+    },
+    "active_nc": []
+  }
+]

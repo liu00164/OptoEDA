@@ -56,6 +56,27 @@ def validate(client, project, folder):
     return result["summary"]
 
 
+def _check_texts(expected_texts, texts):
+    if not isinstance(texts, list) or not all(isinstance(t, str) for t in texts):
+        raise ValueError("未导出图页标注")
+    if sorted(texts) != sorted(expected_texts.values()):
+        missing = [k for k, v in expected_texts.items() if v not in texts]
+        raise ValueError(f"重开标注不符，缺失或变动 {missing}，实际 {len(texts)} 条")
+
+
+def _stable_parts(rows, *, edited=False):
+    """同一良品的派生副本只允许两处等值修改。忽略跨工程库引用与实例标识。"""
+    internal = {"Device", "Footprint", "Symbol", "3D Model", "Unique ID", "Group ID", "Channel ID"}
+    parts = {}
+    for row in rows:
+        props = row["props"]
+        ref = props["Designator"]
+        omit = internal | ({"Value"} if edited and ref in {"R1", "C1"} else set())
+        parts[ref] = {k: row.get(k) for k in ("x", "y", "rotation", "mirror", "symbol", "pads")}
+        parts[ref]["props"] = {k: v for k, v in props.items() if k not in omit}
+    return parts
+
+
 def export(client, project, folder, spec):
     fmt = validate(client, project, folder)
     info = client.run(project, identity(project) | dict(action="export"))
@@ -72,7 +93,13 @@ def export(client, project, folder, spec):
     save(folder / "drc.json", drc)
     save(folder / "reopen.json", info)
     report = compare(folder, spec, folder / "netlist.json", folder / "readback.json")
-    summary = dict(case=spec["case"], version=spec["version"], project=project.relative_to(OUTPUTS).as_posix(),
+    _check_texts(spec["texts"], info.get("texts"))
+    if folder.name in {"edited", "restored", "fault", "recheck"}:
+        base = read_json(folder.parent / "normal/readback.json")
+        edited = folder.name == "edited"
+        if _stable_parts(base, edited=edited) != _stable_parts(rows, edited=edited):
+            raise RuntimeError("派生副本重开后出现意外属性或版面变化")
+    summary = dict(texts_ok=True, case=spec["case"], version=spec["version"], project=project.relative_to(OUTPUTS).as_posix(),
                    netlist_ok=report["ok"], pins=report["pins"], differences=len(report["differences"]),
                    drc=drc["strict"], issues=[i["rule"] for i in drc["issues"]], format=fmt,
                    severities=[i["type"] for i in drc["issues"]],
@@ -115,6 +142,16 @@ def _write(client, project, folder, spec, action):
     save(folder / "files.json", after)
 
 
+def _fault_drc(drc):
+    if not drc["issues"]:
+        return drc["strict"] is True
+    if len(drc["issues"]) != 1:
+        return False
+    issue, = drc["issues"]
+    return (issue["type"] == "warn" and issue["rule"] == "CHECKFLOATPIN" and
+            [(p.get("designator"), p.get("name")) for p in issue["primitives"]] == [("R1", "1")])
+
+
 def _exercise(client, source, root, spec, *, edit):
     """来源已在本轮重开检查，故障及编辑各自从合格副本复制。"""
     if edit:
@@ -145,11 +182,13 @@ def _exercise(client, source, root, spec, *, edit):
     finally:
         unchanged = tree(source) == original
         recheck = export(client, source, _folder(root, "recheck"), spec)
-    passed = is_rf_fault(detection) and unchanged and _success(recheck)
-    save(root / "fault-check.json", dict(detected=is_rf_fault(detection), good_unchanged=unchanged,
+    isolated = _fault_drc(read_json(fault / "drc.json"))
+    passed = is_rf_fault(detection) and isolated and unchanged and _success(recheck)
+    save(root / "fault-check.json", dict(detected=is_rf_fault(detection), isolated_drc=isolated,
+                                         good_unchanged=unchanged,
                                          fault=evidence, recheck=recheck[1], ok=passed))
     if not passed:
-        raise RuntimeError("未单独检出 R1.1 开路或原良品复查失败")
+        raise RuntimeError("未单独检出 R1.1 开路、DRC 有额外问题或原良品复查失败")
     print("反例通过，原良品复查通过", flush=True)
 
 

@@ -55,10 +55,12 @@ class Bridge:
             elif op == "state":
                 value = dict(ok=True, persisted=False, pending=1)
             else:
-                value = dict(ok=True, persisted=op in session.WRITES)
+                value = dict(ok=True, persisted=op in session.WRITES,
+                             sheetId=self.ready["sheetId"], pageId=self.ready["pageId"])
         elif op == "session close":
             assert cmd[3:] == ["--session", "internal-id", "--destroy", "true"]
             self.closed.append(cmd[4])
+            self.opened = False
             value = {"status": "closed"}
         elif op == "format validate":
             value = {"ok": False, "problems": ["test"]}
@@ -148,6 +150,70 @@ def test_wrong_sheet_or_project(api, field):
     with pytest.raises(RuntimeError, match=field):
         api.run(projectId="project")
     assert api.actions == ["ready"] and len(api.closed) == 1
+
+
+@pytest.mark.parametrize("field", ["sheetId", "pageId", "projectId"])
+def test_initial_ready_requires_complete_identity(api, field):
+    del api.ready[field]
+    with pytest.raises(RuntimeError, match=field):
+        api.run(action="blank")
+    assert api.actions == ["ready"] and len(api.closed) == 1
+
+
+@pytest.mark.parametrize("field", ["sheetId", "pageId"])
+def test_reject_changed_disk_identity_before_reopen(api, field):
+    api.run()
+    commands = api.commands.copy()
+    # 重读磁盘和新会话都提供同一个新标识，仍须与首次写入的目标比对。
+    api.ready[field] = "different"
+    with pytest.raises(RuntimeError, match=field):
+        api.run(action="export", **{field: "different"})
+    assert api.commands == commands
+    api.ready[field] = ARGS[field]
+    api.ready["projectId"] = "another-session"
+    api.run(action="export")
+    assert api.payloads[-1]["projectId"] == "another-session"
+    assert api.actions == ["ready", "place", "ready", "export"]
+    assert len(api.closed) == 2
+
+
+def test_first_ready_binds_even_if_write_fails(api):
+    api.fail["place"] = 0, dict(ok=True, value={"ok": False, "error": "failed"})
+    with pytest.raises(RuntimeError, match="failed"):
+        api.run()
+    with pytest.raises(RuntimeError, match="pageId"):
+        api.run(action="export", pageId="new")
+    assert api.actions == ["ready", "place"] and len(api.closed) == 1
+
+
+def test_failed_ready_does_not_bind_or_cross_project_boundaries(api):
+    with pytest.raises(RuntimeError, match="pageId"):
+        api.run(pageId="wrong")
+    api.run(action="blank")
+    # 另一个同名工程，绝对入口不同，应有独立标识。
+    api.project = session.OUTPUTS/"另一 副本"/api.project.name
+    api.project.parent.mkdir()
+    api.project.touch()
+    api.window["path"] = api.active["path"] = api.project.as_posix()
+    api.ready.update(sheetId="other-sheet", pageId="other-page")
+    api.run(action="export", sheetId="other-sheet", pageId="other-page")
+    assert api.actions == ["ready", "ready", "blank", "ready", "export"]
+    assert len(api.closed) == 3
+
+
+@pytest.mark.parametrize("op", sorted(session.ACTIONS))
+@pytest.mark.parametrize("field", ["sheetId", "pageId"])
+@pytest.mark.parametrize("missing", [False, True])
+def test_business_response_must_confirm_ready_target(api, op, field, missing):
+    result = dict(ok=True, persisted=True, sheetId="sheet", pageId="page")
+    if missing:
+        del result[field]
+    else:
+        result[field] = "unexpected"
+    api.fail[op] = 0, dict(ok=True, value=result)
+    with pytest.raises(RuntimeError, match=field):
+        api.run(action=op)
+    assert api.actions == ["ready", op] and len(api.closed) == 1
 
 
 def test_read_deadline(api, monkeypatch):

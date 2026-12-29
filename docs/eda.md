@@ -56,11 +56,15 @@ foreach ($case in 'S1_base','S1_parasitic','S3_300') {
 
 ## 证据目录与再编辑
 
-根目录含 `design.json`、`expected.json`，真实路径另有 `cli.jsonl`。空白页基线在 `blank/`。每个重开目录含 `format.json`、`reopen.json`、`readback.json`、原生 `netlist.json`、`normalized.json`、`differences.json`、`check.json`、`drc.json`、`preview.png`、`核查.txt` 和 `summary.json`。创建时 `normal/place.json` 另存系统库几何和放置记录。以 `netlist_ok`、`drc`、`issues`、`format` 分别取数。所有模板均为 `qualified=false`。
+根目录含 `design.json`、`expected.json`，真实路径另有 `cli.jsonl`。空白页基线在 `blank/`。每个重开目录含 `format.json`、`reopen.json`、`readback.json`、原生 `netlist.json`、`normalized.json`、`differences.json`、`check.json`、`drc.json`、`preview.png`、`核查.txt` 和 `summary.json`。创建时 `normal/place.json` 另存系统库几何和放置记录。重开会话复核同一工程的原理图和图页标识。用画布回读的 14 条文本与 `expected.json` 比较，避免将外接负载、零光定义、案例和寄生假设混用。以 `texts_ok`、`netlist_ok`、`drc`、`issues`、`format` 分别取数。所有模板均为 `qualified=false`。
 
 - 保留 `normal/TIA-案例名/` 整个文件夹。需要人工修改时，先在关闭状态另复制整个目录。打开其中的同名 .eprj3，双击 `Schematic1 / P1`，再双击 R1 或 C1 编辑 Value，保存并关闭。仅改等值表达可用 `verify` 复查。换标称必须重算设计并重新选器件，不能保留旧料号。
 - `--exercise` 另保留 `edited/` 和 `restored/` 两个状态，恢复基于改写后已重开的副本。两次核对原始字符串，禁止将等值未改误判为编辑成功。编辑警告单列，恢复要求严格 DRC 通过。
-- `fault/` 只在合格 S0 新副本断开 R1.1，`recheck/` 重新打开本轮良品。两者共用首次冻结的预期。完整反例见 `fault-check.json`。工程回退使用保留的原件或从空白目录再生成，源码回退可在独立工作区检出所需提交。
+- `fault/` 只在合格 S0 新副本断开 R1.1，`recheck/` 重新打开本轮良品。两者共用首次冻结的预期。派生副本检查同位号的原始业务属性、位置、旋转、镜像、符号和焊盘，仅放行编辑态的两处等值改写与内部标识变化。即使严格 DRC 通过，反例仍须精确命中断脚。若有 DRC 提示，只接受单独的 R1.1 浮脚警告。完整反例见 `fault-check.json`。工程回退使用保留的原件或从空白目录再生成，源码回退可在独立工作区检出所需提交。
+
+## 离线样本
+
+[良品](../tests/fixtures/tia_good.json)、[断脚](../tests/fixtures/tia_fault.json)来自 4.1.128 同一 S0 实验的两次真实重开导出。只投影版本、核对所需的业务字段与各脚原文，组件索引改为顺序名，去掉 UUID、工程标识、链接和无关数据。两份样本唯一的值差异是 R1.1 的 net。两次相同的[器件回读](../tests/fixtures/tia_readback.json)保留脚号、脚名、主动 NC、符号名和焊盘中心。投影不含可导入的库图形。离线 `check` 无法证明工程已保存、DRC 通过或图面标注完整，缺少回读时 `check.json` 中 `readback=false`。
 
 ## 先冻结拓扑
 

@@ -78,6 +78,25 @@ def expected(design: Design) -> dict:
     for ref, part in parts.items():
         for number, net in part["pins"].items():
             nets[net].append(f"{ref}.{number}")
-    return dict(version=VERSION, case=design.case, digest=design.snapshot_sha256,
+    title = ("S0    /    合成案例 B    /    300 K" if s0 else
+             "S3_300    /    850 nm    /    25 °C" if s3 else
+             f"{design.case}    /    1550 nm    /    25 °C")
+    warning = ("合成验证    D1、U1 仅用于连通演示。BPW34S-Z 不适用于 1550 nm。" if s0 else
+               "条件评审    目标 S5971。外壳屏蔽接法及 TO-18 封装待核，禁止投板。" if s3 else
+               "条件评审    目标 G15553-003C。D1 为通用符号，端号由项目定义，封装待核。")
+    texts = {
+        "title": "OptoEDA    /    PIN 跨阻放大器      " + title,
+        "warning": warning, "input": "01    光电输入",
+        "direction": "光电流 K → A，光增强时输出下降",
+        "polarity": "1 K     3 A     2 Case 待核" if s3 else "2 K (C)                 1 A",
+        "feedback": "02    反馈支路", "branch": "C1 只装外接 Cf，R1 为 Rf",
+        "parasitic": f"寄生 {design.parasitic_f * 1e12:g} pF 仅用于模型",
+        "supply": "VDD   +5 V        VREF   低阻 2.5 V        GND   0 V",
+        "load": "OUT 对地外接 10 kΩ ∥ 5 pF，仅加载一次",
+        "limit": "零光基准    |Vout − Vdark| ≤ 2 V，瞬态另核",
+        "header": "03    外部接口  J1", "power": "1   +5 V         2   VREF",
+        "output": "3   GND          4   OUT",
+    }
+    return dict(version=VERSION, case=design.case, digest=design.snapshot_sha256, texts=texts,
                 qualified=False, parts=parts, nets={k: sorted(v) for k, v in nets.items()},
                 load="J1.4 至 J1.3 外接一次 10 kΩ ∥ 5 pF")
