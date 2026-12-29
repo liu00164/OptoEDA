@@ -61,7 +61,14 @@ Python 3.12 为目标运行环境。Pydantic 负责校验数据边界，NumPy �
 1. [binding](../src/optoeda/simulation/binding.py) 按请求、库指纹和唯一型号对重放选择。比较原行、复算摘要和固定阻容解。显式修改按独立变体留存。阶段 2 输入从 [netlist](../src/optoeda/simulation/netlist.py) 的 freeze_design 进入。
 2. [study](../src/optoeda/simulation/study.py) 验证快照，先取三点 DC，再把各自可用工作点交给 .tf、AC、瞬态和噪声。只有噪声依赖独立电阻标定。各项保留独立状态及粗细网格检查。诊断允许保留已知设计失败，不签发工程合格。
 3. netlist 只将有限 SI 参数写入固定模板。[vendor](../src/optoeda/simulation/vendor.py) 限定本地原件指纹和端序，单独预验证。[runner](../src/optoeda/simulation/runner.py) 隔离进程、日志和 ASCII raw。[measure](../src/optoeda/simulation/measure.py) 从原始向量提取带单位的指标和对照列。
-4. [spice.py](../examples/spice.py) 负责命令行、案例、文件及失败摘要，[spice_plots.py](../examples/spice_plots.py) 只读本轮数据。[check_spice.py](../examples/check_spice.py) 独立重跑。core 与 devices 不依赖仿真包。阶段 5 仅读取复核过的 design.json、model.json，并需补充物理封装和屏蔽接法的确认。
+4. [spice.py](../examples/spice.py) 负责命令行、案例、文件及失败摘要，[spice_plots.py](../examples/spice_plots.py) 只读本轮数据。[check_spice.py](../examples/check_spice.py) 独立重跑。core 与 devices 不依赖仿真包。阶段 5 在此基础上核对实际物料、符号和焊盘。
+
+## 阶段 5 实际调用关系
+
+1. [design.py](../src/optoeda/eda/design.py) 从源码重放。指定同轮输入时校对固定值、库指纹、模型端点与仿真结果，记录文件摘要和风险。Pydantic 的冻结对象保留单位及来源。只有四个评审案例进入本地流程。
+2. [topology.py](../src/optoeda/eda/topology.py) 在写入前产生端子表、节点反向索引、物料和图面标注。[check.py](../src/optoeda/eda/check.py) 离线解析原生 2.0.0 网表和独立回读，保留原文、脚状态与结构化差异。布线逻辑不参与生成预期。
+3. [project.py](../src/optoeda/eda/project.py) 验证关闭的文件夹工程、入口、图页和复制前后文件摘要。[session.py](../src/optoeda/eda/session.py) 固定会话、文件夹和图页，每次操作独立打开与关闭。[tia.js](../examples/eda/tia.js) 负责库查询、几何布线、文字、编辑器导出和等待落盘。
+4. [tia.py](../examples/eda/tia.py) 调用 [workflow.py](../src/optoeda/eda/workflow.py) 编排新副本和证据。离线命令与实机命令显式分开。真实客户端只在生成、重开及反例时需要。重开导出失败和检出故障有不同退出码。下游可以读 [summary.json 字段说明](eda.md)，不能据命令成功自行将 `qualified` 改为真。
 
 ## 关键风险与处理
 
