@@ -109,6 +109,13 @@ def _readback(rows, parts, difference):
         if ref in parts and sorted(pins) != sorted(parts[ref]["pins"]):
             difference(ref, "pins", sorted(parts[ref]["pins"]), sorted(pins),
                        "回读缺脚、多脚或脚号重复", "readback")
+        part = parts.get(ref, {})
+        if "symbol" in part:
+            for key in ("symbol", "pads"):
+                if row.get(key) != part[key]:
+                    difference(ref, key, part[key], row.get(key), "符号或焊盘不符", "readback")
+            if "active_nc" not in row or "pin_names" not in row:
+                raise ValueError(f"{ref} 缺少主动 NC 状态或引脚名")
         if "pin_names" in row:
             names = _object(row["pin_names"], f"{ref}.pin_names")
             for number, wanted in parts.get(ref, {}).get("pin_names", {}).items():
@@ -126,6 +133,10 @@ def _parse(index, parts, difference):
     for ref, row in index.items():
         spec = parts.get(ref, {})
         props = row["props"]
+        if "library_name" in spec:
+            wanted = "" if spec["symbol_only"] else spec["library_name"]
+            if props.get("DeviceName") != wanted:
+                difference(ref, "DeviceName", wanted, props.get("DeviceName"), "器件库名称不符")
         pins = {}
         for number, raw in _object(row.get("pinInfoMap"), f"{ref}.pinInfoMap").items():
             path = f"{ref}.{number}"

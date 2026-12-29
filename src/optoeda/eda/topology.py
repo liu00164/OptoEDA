@@ -61,6 +61,19 @@ def expected(design: Design) -> dict:
                     omit_bom=True)
     header = _part(_HEADER, ("VDD", "VREF", "GND", "OUT"), role="外部供电、参考、地、输出")
     parts = {"D1": pin, "U1": amp, "R1": r, "C1": c, "J1": header}
+    # 系统库局部坐标，单位 mil。以焊盘号为键，方向与出处见 docs/eda-sources.md。
+    pad_rows = {
+        "R1": [(-29.66, 0), (29.66, 0)],
+        "C1": [(-16.54, 0), (16.54, 0)],
+        "D1": [(-120.08, 0), (120.08, 0)] if s0 else [],
+        "J1": [(-150, 0), (-50, 0), (50, 0), (150, 0)],
+        "U1": [(51.185, -37.4), (51.185, 0), (51.185, 37.4),
+               (-51.185, 37.4), (-51.185, -37.4)],
+    }
+    for ref, rows in pad_rows.items():
+        part = parts[ref]
+        part["pads"] = {str(i): list(point) for i, point in enumerate(rows, 1)}
+        part["symbol"] = "Header-Male-2.54_1x4" if ref == "J1" else part["library_name"]
     nets = defaultdict(list)
     for ref, part in parts.items():
         for number, net in part["pins"].items():
