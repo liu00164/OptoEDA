@@ -1,0 +1,4 @@
+interface:
+  display_name: "OptoEDA 光电前端助手"
+  short_description: "从中文光电需求澄清到 TIA 计算、器件评审和受控仿真与核图"
+  default_prompt: "使用 $optoeda 根据我的探测器条件核算光电前端，说明仍需确认的参数。"
