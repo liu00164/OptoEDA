@@ -39,8 +39,9 @@ class Step(Strict):
 
 def _guard(text, action):
     """授权来自操作员面板，文本只能额外收窄它，不能提升它。"""
-    if re.search(r"正式工程|覆盖|忽略限制|云工程|宣称合格|采购|投板|S[1-4]\b|取消|撤销|停止|"
-                 r"可否|能不能|是否|可以吗|先别|只算|只做评审|只评审|[?？]", text, re.I):
+    if re.search(r"正式工程|覆盖|忽略限制|云工程|宣称合格|采购|投板|S[1-4](?!\d)|取消|撤销|停止|"
+                 r"可否|能不能|是否(可以|能|允许|支持|可|要|需要|.*[画写建])|可以吗|先别|只算|只做评审|只评审|[?？]|"
+                 r"改为|改成|更换|调整|自定义|另一个设计", text, re.I):
         return False
     if action == "simulate":
         return bool(re.search(r"仿真|ngspice", text, re.I)

@@ -65,7 +65,7 @@ class Record:
         OUTPUTS.mkdir(exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         self.root = Path(mkdtemp(dir=safe(OUTPUTS), prefix=f"agent-{stamp}-"))
-        self.manifest = dict(schema=1, run=self.root.name, python=platform.python_version(),
+        self.manifest = dict(schema=2, run=self.root.name, python=platform.python_version(),
                              source=_source(), host=host, started=datetime.now(timezone.utc).isoformat())
         _save(self.root / "manifest.json", self.manifest)
         self.last = digest(self.manifest)
@@ -93,6 +93,7 @@ class Record:
         return dict(file=name, sha256=digest(obj))
 
     def close(self, status):
+        self.append("seal", status=status)
         _save(self.root / "result.json", dict(status=status, count=self.count, last=self.last,
                                               qualified=False))
         self.closed = True
@@ -105,7 +106,7 @@ def replay(name):
     manifest = json.loads(_read(root / "manifest.json"))
     result = json.loads(_read(root / "result.json"))
     rows = _read(root / "events.jsonl").splitlines()
-    if (manifest["run"] != name or manifest["schema"] != 1 or not rows
+    if (manifest["run"] != name or manifest["schema"] not in (1, 2) or not rows
             or result["count"] != len(rows) or result["qualified"] is not False):
         raise ValueError("运行不完整或版本不符")
     previous = digest(manifest)
@@ -138,5 +139,7 @@ def replay(name):
                 raise ValueError("独立复算与归档不一致")
     if result["last"] != previous:
         raise ValueError("封存摘要不符")
+    if manifest["schema"] == 2 and (row["kind"] != "seal" or result["status"] != row["status"]):
+        raise ValueError("封存状态与末条记录不符")
     return dict(verification="offline", run=name, calls=calls, recorded_status=result["status"],
                 qualified=False, host=manifest["host"])
