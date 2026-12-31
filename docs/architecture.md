@@ -70,6 +70,14 @@ Python 3.12 为目标运行环境。Pydantic 负责校验数据边界，NumPy �
 3. [project.py](../src/optoeda/eda/project.py) 验证关闭的文件夹工程、入口、图页和复制前后文件摘要。[session.py](../src/optoeda/eda/session.py) 固定会话、文件夹和图页，每次操作独立打开与关闭。[tia.js](../examples/eda/tia.js) 负责库查询、几何布线、文字、编辑器导出和等待落盘。
 4. [tia.py](../examples/eda/tia.py) 调用 [workflow.py](../src/optoeda/eda/workflow.py) 编排新副本和证据。离线命令与实机命令显式分开。真实客户端只在生成、重开及反例时需要。重开导出失败和检出故障有不同退出码。下游可以读 [summary.json 字段说明](eda.md)，不能据命令成功自行将 `qualified` 改为真。
 
+## 阶段 6 实际调用关系
+
+1. [agent.py](../examples/agent.py) 将操作员输入与模型参数分开。通过 [host.py](../src/optoeda/agent/host.py) 建立本地 Codex app-server stdio，按绝对位置、repo 和 enabled 核实 [Skill](../.agents/skills/optoeda/SKILL.md)。将正文交给临时隔离线程，注册单个动态函数 optoeda_step。核实模型与提供方，逐条处理同一线程和轮次的调用。外层 CLI 负责启动，Skill 自身不启动其他模型。
+2. [session.py](../src/optoeda/agent/session.py) 将模型选择的动作、补丁和简短用途交给 Pydantic。输入草稿由 [quantities.py](../src/optoeda/agent/quantities.py) 管理。变更升级版本，清除旧依赖。每轮独立授权，拒绝模型传递权限。调用标识重复时仅返回原回执，跨轮重复实验须复核证据。
+3. [design.py](../src/optoeda/agent/design.py) 调用阶段 1–3。参数不足以建立正式请求时先返回澄清项。工具返回决定下一次模型决策。无合格项、已知失败和缺证分别保留。
+4. [lab.py](../src/optoeda/agent/lab.py) 将成功复算绑定至 S0，再调用阶段 4 的 spice.run 和阶段 5 的 workflow.execute。[lab_evidence.py](../src/optoeda/agent/lab_evidence.py) 校验同轮固定解、真实进程、波形、重开页、DRC 和反例。只有成功核对的演示图才可作为专用反例来源。候选图仅可解释历史。
+5. [record.py](../src/optoeda/agent/record.py) 在独立目录保留可追溯的用户轮次、动作、结果、正文和停止状态。离线核查不恢复原授权，不执行外部工具。权限和超时详见[使用说明](agent.md)。
+
 ## 关键风险与处理
 
 | 风险 | 检查与处理 |

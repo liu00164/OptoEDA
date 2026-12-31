@@ -2,11 +2,13 @@
 
 OptoEDA 是面向光电探测前端的电路设计助手项目，拟参加嘉立创EDA AI 驱动硬件开发工具生态热身赛的 AI Agent 赛道。目标是把波长、光功率、带宽、供电及输出要求转化为可复核的器件选择、跨阻放大器（TIA）设计、仿真、可编辑原理图和设计报告。
 
+**阶段 6 已接入真实 Codex 模型。** 在仓库新会话输入 `$optoeda` 和中文需求，或用[多轮工具入口](docs/agent.md)核对每次调用。模型负责澄清和决策，Python 负责计算及准入。已实测 OpenAI 的 `gpt-6.3-astra` 驱动 ngspice 和嘉立创EDA。合成 B 的直流变化量在限值内，20 ns 边沿仍超出约 57.65 mV。见[阶段 6 验收记录](docs/agent-validation.md)。
+
 **阶段 5 已在嘉立创EDA专业版生成可编辑的 TIA。** 合成 S0 重开 15 脚零差异，严格 DRC 通过。专用副本已检出 R1.1 开路并复查原件。1550 nm、850 nm 条件图已验证换值，D1 器件和封装待核，严格 DRC 未过。F5 部分通过，人工核图待完成。见[运行说明](docs/eda.md)与[验收记录](docs/eda-validation.md)。
 
 **阶段 4 已用 ngspice 47 复现合成 TIA 和 8 组真实参数等效电路。** [验收报告](docs/spice-validation.md)列出直流、交流、瞬态、噪声和交点误差。1550 nm 主例两档寄生均有超过 1 MHz 的电带宽，但 0.1 pF 情形有瞬态越限风险。850 nm 降到 300 kΩ 后余量改善。原厂宏模型因许可待确认尚未运行，无工程合格项。
 
-阶段 3 已实现离线器件查询和 PIN 与 TIA 联合选型。 [20 款器件](docs/device-sources.md)可追溯到原厂手册。支持按工作条件筛选、重选反馈阻容、追查淘汰原因和导出复算输入。1550 nm 与 850 nm 都有可继续验证的方案，当前证据不足以确认任何组合满足全部指标。见[阶段 3 验收报告](docs/frontend-validation.md)。尚未实现 AI Agent 或界面，未做实物验证。
+阶段 3 已实现离线器件查询和 PIN 与 TIA 联合选型。 [20 款器件](docs/device-sources.md)可追溯到原厂手册。支持按工作条件筛选、重选反馈阻容、追查淘汰原因和导出复算输入。1550 nm 与 850 nm 都有可继续验证的方案，当前证据不足以确认任何组合满足全部指标。见[阶段 3 验收报告](docs/frontend-validation.md)。尚未开发界面，未做实物验证。
 
 参赛话题　#嘉立创EDA AI生态热身赛
 
@@ -37,7 +39,19 @@ py -3.12 -m venv .venv
 | `examples/photodiode.py` | 给定 0.9 A/W 和 1–10 µW，得到光生电流 0.9–9 µA |
 | `examples/smoke.py` | 校验无量纲向量并输出 `norm([3, 4]) = 5.0` |
 | `examples/check_rc.py` | 使用真实网表的脱敏字段，输出 `RC check passed: R1 and C1, 4 pins, RC_IN and RC_OUT` |
-| `-m pytest -q` | 698 项离线测试通过，含 276 项阶段 5 测试和原 RC 反例。测试不启动 EDA 或 ngspice |
+| `-m pytest -q` | 949 项离线测试通过，含 251 项阶段 6 测试。默认不启动 EDA、ngspice 或大模型 |
+
+### 用中文提问
+
+在已有 Codex 模型授权的终端中运行。第一条只显示本地命令，第二条启动真实模型。也可用 [offline 和 replay](docs/agent.md) 单独验证 Python 工具。
+
+~~~powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -X utf8 examples/agent.py --help
+& $py -X utf8 examples/agent.py chat --openai --model gpt-6.3-astra
+~~~
+
+依次输入“响应度 0.82 A/W，入射光功率 2 到 8 微瓦。只帮我算光生电流，不要选型和画图。”及“刚才上限写错了，改为 12 µW，其他不变。”预期电流上限由 6.56 变为 9.84 µA。空行结束。实验动作默认关闭，只有操作员逐轮授权的原始合成 B 才能运行本地演示。见[样例输入](examples/agent_cases.json)。
 
 ### 重跑阶段 4 仿真
 
@@ -173,7 +187,7 @@ $LASTEXITCODE
 | [src/optoeda](src/optoeda/) | `core` 负责物理量校验和计算，`devices` 负责器件证据、条件匹配与组合复算，`simulation` 负责网表、求解与波形比较，`eda` 负责 TIA 冻结输入、脚位映射、CLI 与重开核验 |
 | [data](data/) · [examples](examples/) · [tests](tests/) · [outputs](outputs/) | 数据登记说明、示例、测试及本地输出 |
 
-后续由 AI 负责需求澄清与工具编排，Python 负责确定性计算。核心算法统一使用 SI 单位，分别记录理论、仿真及实物验证结果。开发约定见 [AGENTS.md](AGENTS.md)。
+[项目 Skill](.agents/skills/optoeda/SKILL.md) 与 [agent](src/optoeda/agent/) 共同完成需求澄清与工具编排。核心算法统一使用 SI 单位，分别记录理论、仿真及实物验证结果。开发约定见 [AGENTS.md](AGENTS.md)。
 
 ## 开发记录
 
@@ -186,6 +200,7 @@ $LASTEXITCODE
 | 2026-12-24 至 25 | 完成阶段 3 器件库与条件选型 | 20 款、355 条参数，336 项测试通过，独立副本对比 46 个文件一致 |
 | 2026-12-27 至 28 | 阶段 4 等效电路批处理与故障隔离 | 422 项离线测试通过，ngspice 47 主运行 118 次成功、1 次预期失败。副本 491 个向量逐点一致 |
 | 2026-12-28 至 29 | 阶段 5 本地 TIA 模板、重开与反例 | S0 编辑与断脚实测通过。S1、S3 分别按 180 kΩ、300 kΩ 重开，限条件评审 |
+| 2026-12-30 至 31 | 阶段 6 Codex Skill 和受控工具 | 真实多轮对话、条件选型、S0 等效仿真、原理图和异常核查。保留瞬态风险与人工复核 |
 
 ## 提交约定
 
