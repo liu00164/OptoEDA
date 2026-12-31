@@ -122,6 +122,12 @@ def _ordinary_checks(folder, run):
     return codes
 
 
+def _fault_source(page):
+    """故障对照要求一张电气连接已核对的演示图，不能据此推断生产资格。"""
+    return (page["drc"] is True and page["netlist_ok"] is True and page["texts_ok"] is True
+            and page["differences"] == 0 and page["pins"] == 15 and page["format"]["error"] == 0)
+
+
 def _eda(folder, action, prior):
     root = folder.parent
     sim = prior.get("simulate")
@@ -136,8 +142,8 @@ def _eda(folder, action, prior):
     else:
         verify("create", root, prior.get("create"))
         require(prior["create"]["snapshot_sha256"] == sim["snapshot_sha256"]
-                and prior["create"]["drc"] is True and prior["create"]["netlist_ok"] is True,
-                "独立断脚要求同轮合格 S0 良品")
+                and prior["create"]["fault_source_ok"] is True and _fault_source(prior["create"]),
+                "独立断脚要求同轮连通性验证合格的 S0 演示图")
         source = root / "create" / _GOOD
     before = project.tree(source)
     try:
@@ -149,7 +155,9 @@ def _eda(folder, action, prior):
         return dict(status="failed", exit_code=code, reason="检查未通过，保留工程与差异，请查 normal/summary.json")
     _digest(folder)
     data = proof.eda(folder, run, action)
-    if action == "fault":
+    if action == "create":
+        data["fault_source_ok"] = _fault_source(data)
+    else:
         # F5 在良品的完整副本操作及重开复查，另复核初始良品全部文件未变。
         verify("create", root, prior["create"])
         data["ordinary_exit_codes"] = _ordinary_checks(folder, run)

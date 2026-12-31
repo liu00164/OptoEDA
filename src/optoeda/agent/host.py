@@ -158,7 +158,7 @@ class Codex:
         return dict(host=cli, requested=model or "host-default", model=actual,
                     requested_provider=options.get("modelProvider", "host-default"),
                     provider=provider, isolated=True, scope="repo",
-                    skill="optoeda", skill_version="1.1", skill_sha256=sha256(body).hexdigest())
+                    skill="optoeda", skill_version="1.2", skill_sha256=sha256(body).hexdigest())
 
     def turn(self, text, dispatch):
         result = self._rpc("turn/start", threadId=self.thread,

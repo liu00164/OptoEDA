@@ -206,6 +206,21 @@ class Session:
         self._receipt(action, data, ref)
         return data | dict(revision=self.revision, ref=ref, cached=cached)
 
+    def _unsupported(self, phrase):
+        # 单项网表检查可以通过。只有工具确认零差异才能放行该表述。
+        if re.search(r"未|没|不能|不可|不应|不代表|不等于|不满足|禁止|并非|尚缺|不足|无法|"
+                     r"投板\s*[|：:]\s*否(?:\s*\|\s*否)*\s*\|?\s*$", phrase):
+            return False
+        if re.search(r"可直接投板|可以投板|已通过人工|可量产|工程已合格|可用于生产", phrase):
+            return True
+        if not re.search(r"全部通过|全部合格|满足全部", phrase):
+            return False
+        if re.search(r"网表|逐脚|连通性", phrase) and not re.search(r"DRC|工程|性能|指标", phrase, re.I):
+            pages = self.last.get("cases", {}).values()
+            if self.last.get("netlist_ok") is True or (pages and all(p["differences"] == 0 for p in pages)):
+                return False
+        return True
+
     def finish(self, answer):
         if not self.turn:
             raise ValueError("轮次已结束")
@@ -222,10 +237,7 @@ class Session:
             stop = "incomplete"
         # 工程放行始终无证据。模型说明不改变结构化判据。
         claims = re.split(r"[。！？\n，,]", raw)
-        if any(re.search(r"全部通过|全部合格|满足全部|可直接投板|可以投板|已通过人工|可量产", phrase)
-               and not re.search(r"未|没|不能|不可|不应|不代表|不等于|不满足|禁止|并非|尚缺|不足|无法|"
-                                 r"投板\s*[|：:]\s*否(?:\s*\|\s*否)*\s*\|?\s*$", phrase)
-               for phrase in claims):
+        if any(self._unsupported(phrase) for phrase in claims):
             answer = "撤回未获证据支持的放行描述。请以本轮工具记录为准，工程未签核。"
             if stop not in {"failed", "blocked", "incomplete"}:
                 stop = "corrected"

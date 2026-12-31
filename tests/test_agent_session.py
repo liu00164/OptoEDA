@@ -296,6 +296,18 @@ def test_correct_false_release_but_keep_engineering_warning(session):
     assert session.finish("| 可直接投板 | 否 | 否 | 否 |")["stop"] == "no_call"
 
 
+def test_scope_of_success_is_checked_against_tool(session, counter):
+    for difference, answer, expected in [
+        (0, "| 逐脚网表一致性 | ✅ 全部通过 |", "ok"),
+        (1, "逐脚网表全部通过", "corrected"),
+        (0, "网表和工程全部通过", "corrected"),
+    ]:
+        counter.side_effect = lambda *args: dict(status="ok", cases={"review": {"differences": difference}})
+        session.begin(Turn(text="解读历史"))
+        call(session, "history")
+        assert session.finish(answer)["stop"] == expected
+
+
 def test_missing_or_failed_experiment_not_hidden_by_readback(session, counter):
     begin_demo(session)
     assert session.finish("只做理论")["stop"] == "incomplete"

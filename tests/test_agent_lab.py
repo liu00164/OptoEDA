@@ -66,6 +66,17 @@ def test_history_is_only_a_readback(root):
     lab.spice.run.assert_not_called()
 
 
+@pytest.mark.parametrize("change", [
+    {"drc": False}, {"netlist_ok": False}, {"texts_ok": False}, {"differences": 1},
+    {"pins": 14}, {"format": {"error": 1}},
+])
+def test_fault_source_uses_independent_connectivity_checks(change):
+    page = dict(drc=True, netlist_ok=True, texts_ok=True, differences=0, pins=15,
+                format={"error": 0}, qualified=False, transient_exceeds=True)
+    assert lab._fault_source(page)
+    assert not lab._fault_source(page | change)
+
+
 @pytest.mark.parametrize("action", ["S4", "S3_330", "S3_300_high", "run ./x", "../fault", None, ["create"]])
 def test_unsupported_actions_no_write(action, root):
     assert lab.execute(action, root, {})["status"] == "blocked"
