@@ -35,6 +35,7 @@ def session():
 
 @pytest.fixture
 def counter():
+    lab.verify.side_effect = None
     lab.execute.side_effect = lambda *args: dict(status="ok", exit_code=0, qualified=False)
     return lab.execute
 
@@ -291,6 +292,41 @@ def test_correct_false_release_but_keep_engineering_warning(session):
     session.begin(Turn(text="复核限制"))
     warning = "指标没有全部通过，人工仍待复核。"
     assert session.finish(warning)["answer"] == warning
+    session.begin(Turn(text="历史条件图"))
+    assert session.finish("| 可直接投板 | 否 | 否 | 否 |")["stop"] == "no_call"
+
+
+def test_missing_or_failed_experiment_not_hidden_by_readback(session, counter):
+    begin_demo(session)
+    assert session.finish("只做理论")["stop"] == "incomplete"
+    begin_demo(session)
+    counter.side_effect = [dict(status="failed", exit_code=2), dict(status="ok")]
+    call(session, "simulate")
+    call(session, "check_good")
+    response = session.finish("已完成样本复查")
+    assert response["stop"] == "failed"
+    assert response["unfulfilled"] == ["create", "simulate"]
+    assert len(response["receipts"]) == 3
+
+
+def test_no_cached_success_if_artifact_was_removed(session, counter):
+    begin_demo(session)
+    call(session, "simulate")
+    lab.verify.side_effect = FileNotFoundError()
+    assert call(session, "simulate")["status"] == "blocked"
+    counter.assert_called_once()
+
+
+def test_invalid_revision_cannot_resurrect_prior_simulation(session, counter):
+    begin_demo(session)
+    call(session, "simulate")
+    session.finish("仿真")
+    session.begin(Turn(text="功率上限写错了，应该是 -5 µW"))
+    assert call(session, "tia", {"power": {"maximum": -5}})["status"] == "blocked"
+    session.finish("请核对")
+    session.begin(Turn(text=DEMO, allow=["create"]))
+    assert call(session, "create")["status"] == "blocked"
+    counter.assert_called_once()
 
 
 @pytest.fixture

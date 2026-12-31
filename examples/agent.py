@@ -59,8 +59,8 @@ def chat(args):
                 session.begin(turn)
                 response = session.finish(host.turn(turn.text, session.step))
                 emit(response)
-                if response["stop"] in {"blocked", "failed", "corrected"}:
-                    code = max(code, session.last.get("exit_code") or 1)
+                if response["stop"] in {"blocked", "failed", "corrected", "incomplete"}:
+                    code = max(code, 1, *(r.get("exit_code", 0) for r in response["receipts"]))
             if not session.number:
                 raise ValueError("缺少用户输入")
         except Exception as exc:
@@ -80,7 +80,7 @@ def main(argv=None):
             emit(replay(args.run))
             return 0
         patch = loads(sys.stdin.read() if args.patch == "-" else args.patch)
-        step = Step(action=args.action, patch=patch)
+        step = Step(action=args.action, patch=patch, purpose="单工具复核")
         s = Session(dict(host="offline"))
         s.begin(Turn(text="结构化请求，操作员直接确认草稿中的单位、基准、预设和条件假设"))
         result = s.step(step.model_dump())

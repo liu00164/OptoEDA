@@ -1,6 +1,5 @@
 """模型只选择下一步。原始输入、逐轮授权和前置证据始终由外层持有。"""
 
-
 import re
 from typing import Literal
 
@@ -33,8 +32,8 @@ class Turn(Strict):
 
 class Step(Strict):
     action: str = Field(min_length=1, max_length=24)
-    patch: dict = Field(default_factory=dict)
-    purpose: str = Field(default="单工具复核", min_length=1, max_length=180)
+    patch: dict
+    purpose: str = Field(min_length=1, max_length=180)
 
 
 def _guard(text, action):
@@ -109,6 +108,11 @@ class Session:
         self.number += 1
         self.turn = turn
         self.allowed = {k for k in turn.allow if _guard(turn.text, k)}
+        self.receipts = []
+        # 模型未提交补丁、补丁无效或撤销时，同样不能继续旧实验链。
+        if re.search(r"改为|改成|更换|调整|取消|撤销|另一个设计|改动参数", turn.text):
+            self.prior.clear()
+            self.allowed.clear()
         self.calls = 0
         self.last = {}
         self.record.append("user", turn=self.number, revision=self.revision,
@@ -120,7 +124,13 @@ class Session:
         self.last = dict(status="blocked", reason=reason, exit_code=2)
         ref = self.record.append("denied", turn=self.number, action=action, revision=self.revision,
                                  result=self.last)
+        self._receipt(action, self.last, ref)
         return self.last | dict(ref=ref, revision=self.revision)
+
+    def _receipt(self, action, data, ref):
+        keys = ("status", "reason", "exit_code", "warning", "netlist_ok", "drc",
+                "transient_exceeds", "diagnostic", "evidence")
+        self.receipts.append(dict(action=action, ref=ref, **{k: data[k] for k in keys if k in data}))
 
     def _update(self, patch):
         new = merge(self.draft, patch)
@@ -142,6 +152,14 @@ class Session:
         if action in self.attempted:
             if action not in self.prior:
                 raise ValueError("已有实验尝试，停止重发并核查现场")
+            for key in ("simulate", "create", "fault"):
+                try:
+                    lab.verify(key, self.record.root, self.prior[key])
+                except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+                    self.prior.clear()
+                    raise ValueError("已运行的实验记录缺失或变化，不重发") from None
+                if key == action:
+                    break
             return self.prior[action], True
         self.attempted.add(action)
         self.record.append("dispatch", action=action, turn=self.number, revision=self.revision,
@@ -171,6 +189,8 @@ class Session:
             else:
                 data = lab.execute(action, self.record.root, {})
         except (ValueError, OverflowError) as exc:
+            if action in COMPUTE:
+                self.prior.clear()
             return self._block(_reason(exc), action)
         detail = data.pop("detail", None)
         fields = _draft(self.draft)
@@ -183,6 +203,7 @@ class Session:
                                  purpose=scrub(step.purpose), draft=fields, revision=self.revision,
                                  fingerprint=digest(fields), cached=cached, result=data,
                                  detail=self.record.detail(detail) if detail is not None else None)
+        self._receipt(action, data, ref)
         return data | dict(revision=self.revision, ref=ref, cached=cached)
 
     def finish(self, answer):
@@ -190,17 +211,29 @@ class Session:
             raise ValueError("轮次已结束")
         raw = scrub(answer)
         stop = self.last.get("status", "no_call")
+        pending = sorted(set(self.turn.allow) - {r["action"] for r in self.receipts
+                                                 if r["status"] == "ok"})
+        states = {r["status"] for r in self.receipts}
+        if "failed" in states:
+            stop = "failed"
+        elif "blocked" in states:
+            stop = "blocked"
+        elif pending:
+            stop = "incomplete"
         # 工程放行始终无证据。模型说明不改变结构化判据。
         claims = re.split(r"[。！？\n，,]", raw)
         if any(re.search(r"全部通过|全部合格|满足全部|可直接投板|可以投板|已通过人工|可量产", phrase)
-               and not re.search(r"无|未|没|不能|不可|不应|不代表|不等于|禁止|并非|尚缺|不足|无法", phrase)
+               and not re.search(r"未|没|不能|不可|不应|不代表|不等于|不满足|禁止|并非|尚缺|不足|无法|"
+                                 r"投板\s*[|：:]\s*否(?:\s*\|\s*否)*\s*\|?\s*$", phrase)
                for phrase in claims):
             answer = "撤回未获证据支持的放行描述。请以本轮工具记录为准，工程未签核。"
-            stop = "corrected"
+            if stop not in {"failed", "blocked", "incomplete"}:
+                stop = "corrected"
         else:
             answer = raw
-        self.record.append("answer", turn=self.number, revision=self.revision,
-                           model_text=raw, answer=answer, stop=stop, qualified=False)
+        response = dict(answer=answer, stop=stop, revision=self.revision, qualified=False,
+                        receipts=self.receipts, unfulfilled=pending)
+        self.record.append("answer", turn=self.number, model_text=raw, **response)
         self.turn = None
         self.allowed.clear()
-        return dict(answer=answer, stop=stop, revision=self.revision, qualified=False)
+        return response
