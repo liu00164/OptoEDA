@@ -5,6 +5,7 @@ import io
 import json
 import re
 from collections import defaultdict
+from hashlib import sha256
 from pathlib import Path
 
 from optoeda.eda import project
@@ -13,6 +14,13 @@ from optoeda.eda.design import ROOT, Design, load_design
 from optoeda.eda.topology import expected
 
 _ADD = "Add into BOM"
+# 旧核查记录只保存预期字段，未覆盖正向纳入等属性。锁定已审核的完整 JSON，
+# 允许换行和缩进差异。样本变更须单独评审兼容性，不能用新读数解释旧记录。
+_SAMPLE_SHA256 = {
+    "tia_good.json": "6b8f4fbeed25aee855f2d5585c91c182a379e65d36d990bfa91358e485f4bfb7",
+    "tia_fault.json": "8e6283768af06a809728a08f74ed881945032627aa4c5e5e119d85ccd7289911",
+    "tia_readback.json": "79863df79ac21621b6661c63f8a28b693c45af917609e352ad2568c687612f39",
+}
 _FIELDS = {"value": "Value", "manufacturer": "Manufacturer", "mpn": "Manufacturer Part",
            "lcsc": "Supplier Part", "footprint": "FootprintName", "add": _ADD,
            "tolerance": "Tolerance", "coefficient": "Temperature Coefficient"}
@@ -68,11 +76,17 @@ def audit(folder: Path) -> dict:
     return _build(design, spec, net, rows, saved)
 
 
+def _sample_data(name):
+    data = _json(ROOT / "tests" / "fixtures" / name)
+    if sha256(_canonical(data).encode("utf-8")).hexdigest() != _SAMPLE_SHA256[name]:
+        raise ValueError(f"公开样本 {name} 与已审核版本不符，请使用该记录对应的源码和样本复核")
+    return data
+
+
 def sample(fault: bool = False, *, folder: Path | None = None) -> dict:
     """脱敏夹具没有完整的纳入标记，不能根据期望填充。只读固定的公开样本。"""
-    fixtures = ROOT / "tests" / "fixtures"
-    net = _json(fixtures / ("tia_fault.json" if fault else "tia_good.json"))
-    rows = _json(fixtures / "tia_readback.json")
+    net = _sample_data("tia_fault.json" if fault else "tia_good.json")
+    rows = _sample_data("tia_readback.json")
     if folder is None:
         design = load_design("S0")
         spec = expected(design)

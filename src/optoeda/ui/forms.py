@@ -21,6 +21,8 @@ TARGETS = {
 }
 NODES = {"anode": "阳极接求和端", "cathode": "阴极接求和端", None: "未确认"}
 UNITS = ["µW", "nW", "pW", "mW", "W", None]
+WORKING_POINT = ("temperature_k", "temperature_c", "wavelength_nm", "node",
+                 "reference_v", "other_v", "supply_v")
 
 
 def defaults(action):
@@ -70,8 +72,7 @@ def _draft(action, base, values):
         changed = {k: v for k, v in values.items() if v != base.get(k)}
         if any(p[k] != base[k] for k in p):
             changed["power"] = p
-        if any(k in changed for k in ("temperature_c", "temperature_k", "wavelength_nm",
-                                      "node", "supply_v", "reference_v", "other_v")):
+        if any(k in changed for k in WORKING_POINT):
             if not values.get("confirm_response"):
                 raise ValueError("工作点已改变，请重新核实该工作点的绝对响应度并勾选确认。")
             changed["responsivity_a_per_w"] = values["responsivity_a_per_w"]
@@ -189,9 +190,11 @@ class Fields:
                          "dynamic_range_db"):
                 if self.raw[name] is None:
                     self.errors.append(f"{self.labels[name]} · 案例 B 外部约束需明确数值。")
-        elif any(self.base.get(k) != self.raw.get(k) for k in
-                 ("temperature_k", "wavelength_nm", "node", "reference_v", "other_v", "supply_v")):
-            self.raw["confirm_response"] = st.checkbox("已核实新工作点的响应度", key=self.key + "confirm")
+        elif any(self.base.get(k) != self.raw.get(k) for k in WORKING_POINT):
+            # 只在同一工作点、同一响应度的重跑中保留确认。K 与 °C 分别绑定。
+            point = tuple(self.raw.get(k) for k in (*WORKING_POINT, "responsivity_a_per_w"))
+            self.raw["confirm_response"] = st.checkbox("已核实新工作点的响应度",
+                                                       key=f"{self.key}confirm:{point}")
 
     def collect(self):
         self.optical()

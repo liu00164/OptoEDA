@@ -154,6 +154,40 @@ def test_tia_model_and_changed_working_point(app):
     assert field(app.button, "计算并封存").disabled
 
 
+def test_tia_confirmation_matches_only_current_point_and_response(app):
+    case(app, "合成 TIA")
+    label = "已核实新工作点的响应度"
+    change(app, "波长 (nm)", "1600")
+    app.run()
+
+    def confirm():
+        assert not field(app.checkbox, label).value
+        assert app.error and field(app.button, "计算并封存").disabled
+        field(app.checkbox, label).check().run()
+        app.run()
+        assert field(app.checkbox, label).value
+        assert not app.error and not app.exception and not field(app.button, "计算并封存").disabled
+
+    confirm()
+    change(app, "波长 (nm)", "1590")
+    app.run()
+    confirm()
+    change(app, "响应度 (A/W)", "0.81")
+    app.run()
+    confirm()
+    field(app.selectbox, "温度单位").select("°C").run()
+    change(app, "温度 (°C)", "25")
+    app.run()
+    confirm()
+    change(app, "温度 (°C)", "26")
+    app.run()
+    confirm()
+    click(app)
+    draft = app.session_state["local_doc"]["tools"][0]["draft"]
+    assert draft["temperature_c"] == 26 and draft["responsivity_a_per_w"] == .81
+    assert draft["wavelength_nm"] == 1590 and "temperature_k" not in draft
+
+
 def test_strict_and_conditional(app):
     case(app, "器件选型")
     click(app)

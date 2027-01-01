@@ -87,6 +87,39 @@ def test_sample_replay_requires_matching_action_and_saved_check(tmp_path, monkey
         sample(fault=True, folder=folder)
 
 
+@pytest.mark.parametrize("fault,change", [(False, "net"), (True, "net"), (False, "rows"), (True, "both")])
+def test_sample_replay_rejects_unrecorded_add_changes(tmp_path, monkeypatch, fault, change):
+    monkeypatch.setattr(project, "OUTPUTS", tmp_path.resolve())
+    monkeypatch.setattr("optoeda.report.bom.ROOT", tmp_path.resolve())
+    folder = tmp_path / ("check_fault-test" if fault else "check_good-test")
+    folder.mkdir()
+    copy = tmp_path / "tests/fixtures"
+    copy.mkdir(parents=True)
+    name = "tia_fault.json" if fault else "tia_good.json"
+    net = read_json(ROOT / "tests/fixtures" / name)
+    rows = read_json(ROOT / "tests/fixtures/tia_readback.json")
+    design = load_design("S0")
+    spec = expected(design)
+    saved = check(spec, net, rows)
+    _write(folder / "design.json", design.model_dump(mode="json"))
+    _write(folder / "expected.json", spec)
+    _write(folder / "check.json", saved)
+    # 重新排版不影响核查。
+    _write(copy / name, net)
+    _write(copy / "tia_readback.json", rows)
+    assert sample(fault, folder=folder)["included"] == []
+    if change in {"net", "both"}:
+        _by_ref(net["components"].values(), "R1")["props"]["Add into BOM"] = "yes"
+        _write(copy / name, net)
+    if change in {"rows", "both"}:
+        _by_ref(rows, "R1")["props"]["Add into BOM"] = "yes"
+        _write(copy / "tia_readback.json", rows)
+    # F5 逐脚检查结果没有变化，F6 仍须拒绝引用改写后的物料标记。
+    assert check(spec, net, rows) == saved
+    with pytest.raises(ValueError, match="已审核版本不符"):
+        sample(fault, folder=folder)
+
+
 @pytest.mark.parametrize("case,target,lookup,rf,cf,parasitic", [
     ("S1_base", "G15553-003C", "C67891", "180kΩ", "0.7pF", "0.1 pF"),
     ("S1_parasitic", "G15553-003C", "C67891", "180kΩ", "0.7pF", "0.2 pF"),
