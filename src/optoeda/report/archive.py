@@ -134,11 +134,16 @@ def _evidence(root, doc):
 
 def review(name, revision=None):
     """复算只用于校验，展示的数值始终取自封存记录。"""
-    record.replay(name)
+    checked = record.replay(name)
     root = safe(record.OUTPUTS / name)
     manifest = _load(root, "manifest.json")
     result = _load(root, "result.json")
     rows = _chain(root, manifest, result["last"])
+    _require(result["qualified"] is False and result["count"] == len(rows)
+             and manifest["run"] == name and manifest["host"] == checked["host"]
+             and result["status"] == checked["recorded_status"]
+             and (manifest["schema"] == 1 or (rows[-1]["kind"] == "seal"
+                  and rows[-1]["status"] == result["status"])), "复核时封存状态发生变化")
     return _evidence(root, _assemble(root, manifest, rows, revision, result["status"], result["last"]))
 
 
