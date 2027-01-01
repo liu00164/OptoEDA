@@ -73,6 +73,7 @@ def test_synthetic_theory_and_units():
     text = html.render(r)
     assert "仅供评审" in text and "未获工程签核" in text and "@page" in text
     assert "未生成可用 BOM" in text and "等效瞬态" not in text and "理论 · 跨阻" in text
+    assert "历史等效分析有 20 ns 边沿越限风险" in text
     assert "光生散粒" in text and "单边积分范围 10 至 10000000 Hz" in text
     rows = {row["指标"]: row for row in html.metrics(r)}
     assert rows["外接 Cf / pF"]["理论"] == "0.5"

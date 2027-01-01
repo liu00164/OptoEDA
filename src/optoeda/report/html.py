@@ -180,6 +180,8 @@ def _summary(record):
                + ("瞬态越限。需检查补偿、增益和实际激励后重新验证。" if s["transient_exceeds"] else s["warning"]))
     elif m:
         yield "本版无可用等效仿真。不能从静态结果推断瞬态合格。"
+        if item.get("draft") == {"preset": "synthetic_b"}:
+            yield "合成 B 历史等效分析有 20 ns 边沿越限风险。该提示来自阶段 4，不属于本版仿真结果。"
     create = _result(_last(record, "create"))
     if create:
         yield (f"原图重开后逐脚核对{_flag(create['netlist_ok'])}，差异 {create['differences']} 处，"
