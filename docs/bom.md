@@ -47,4 +47,4 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -X utf8 -c "from optoeda.report.bom import sample; b=sample(True); print(b['connection_differences'], b['pending'])"
 ```
 
-脱敏样本应只报 R1.1 一处连接差异。三只本应纳入的器件缺少两侧明确的纳入标记，另列 C1、J1、R1 待核。样本没有执行 DRC。单元测试在临时目录构造带标记的正反例，不可当作实机验证。
+脱敏样本应只报 R1.1 一处连接差异。三只本应纳入的器件缺少两侧明确的纳入标记，另列 C1、J1、R1 待核。样本没有执行 DRC。公开夹具的规范化 JSON 摘要与已审查版本不一致时拒绝复核，请恢复对应源码版本的样本。即便逐脚结果相同，改变纳入标志也会影响物料结论。单元测试在临时目录构造带标记的正反例，不可当作实机验证。

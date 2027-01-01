@@ -2,6 +2,8 @@
 
 项目负责人于 2026-12-19 确认立项已通过。阶段 1 光电计算与阶段 2 TIA 理论分析已通过离线验证。阶段 3 于 2026-12-24 至 25 完成四类器件库和离线联合选型。原需求下无可确认合格项，目标反偏下的响应度、负载和完整噪声仍待补证。见[目标验收表](docs/acceptance.md)、[阶段 2 报告](docs/tia-validation.md)和[阶段 3 报告](docs/frontend-validation.md)。下表保留计划窗口。阶段 4 于 2026-12-27 至 28 完成 [ngspice 等效仿真与复现](docs/spice-validation.md)。原厂模型和实际工程指标未通过验证。阶段 5 于 2026-12-28 至 29 完成[本地可编辑 TIA 自动化和断脚验证](docs/eda-validation.md)。F5 部分通过，候选探测器映射、严格 DRC 和人工核图仍待完成。
 
+2026-12-31 至 2027-01-01 完成阶段 7 工作台、F6 报告与物料核对、真实浏览器联调及同机干净副本验证。已制作本地演示片。见[软件与工程验收](docs/stage7-validation.md)、[分镜](docs/demo.md)和[投稿前核对单](docs/contest.md)。获批原文、第三方许可、人工核图与发布仍待确认。未正式投稿。
+
 [赛事官网](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)列出的报名立项与作品提交截止日期均为 **2027-02-12**。按[官方 FAQ 第 02 项](https://oshwhub.com/article/article_lmhssouw)，等待审核期间可先测试 CLI，正式开发应在立项通过后开始。
 
 | 阶段 | 计划窗口 | 工作内容 | 进入下一步前应能复核的结果 |
