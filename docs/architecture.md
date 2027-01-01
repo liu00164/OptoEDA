@@ -4,18 +4,21 @@
 
 ```mermaid
 flowchart TD
-    U["用户输入 / Streamlit"] --> A["Agent 澄清与任务规划"]
-    A --> V["Pydantic 校验与单位换算"]
-    V --> D["器件查询与数据溯源"]
-    D --> C["确定性光电与 TIA 计算"]
-    C --> G{"约束检查"}
-    G -->|未满足或条件不足| A
-    G -->|通过| S["设计参数与预期连接表"]
-    S --> N["ngspice 仿真"]
-    S --> E["嘉立创EDA 模板写入与网表回读"]
-    S --> R["BOM 与设计报告"]
-    N --> R
-    E --> R
+    U["本机 Streamlit 工作台"] -->|中文需求| A["Codex 和 optoeda Skill"]
+    U -->|离线表单| V["Session 与 Draft 校验"]
+    A -->|optoeda_step| V
+    V --> C["光电、TIA 或选型计算"]
+    V --> F["只读样本与历史核查"]
+    V -->|原始 S0 和两层授权| G["核对前置动作和证据归属"]
+    G -->|同版 tia| N["ngspice 等效仿真"]
+    G -->|同版 simulate| E["新副本放件、重开与回读"]
+    G -->|同版 create 且允许反例| T["独立断脚、对照和复查"]
+    C & F & N & E & T --> L["会话事件链和分项证据"]
+    L -->|封存| H["只读核查与版本选择"]
+    U -->|指定已有记录| H
+    H --> B["位号、物料与连接核对"]
+    H --> W["真实波形与指标核对"]
+    H & B & W --> R["独立交付目录和 ZIP"]
 ```
 
 ## 模块职责
@@ -77,6 +80,14 @@ Python 3.12 为目标运行环境。Pydantic 负责校验数据边界，NumPy �
 3. [design.py](../src/optoeda/agent/design.py) 调用阶段 1–3。参数不足以建立正式请求时先返回澄清项。工具返回决定下一次模型决策。无合格项、已知失败和缺证分别保留。
 4. [lab.py](../src/optoeda/agent/lab.py) 将成功复算绑定至 S0，再调用阶段 4 的 spice.run 和阶段 5 的 workflow.execute。[lab_evidence.py](../src/optoeda/agent/lab_evidence.py) 校验同轮固定解、真实进程、波形、重开页、DRC 和反例。只有成功核对的演示图才可作为专用反例来源。候选图仅可解释历史。
 5. [record.py](../src/optoeda/agent/record.py) 在独立目录保留可追溯的用户轮次、动作、结果、正文和停止状态。离线核查不恢复原授权，不执行外部工具。权限和超时详见[使用说明](agent.md)。
+
+## 阶段 7 的界面和交付
+
+1. [应用入口](../examples/app.py)调用 [views](../src/optoeda/ui/views.py)。[forms](../src/optoeda/ui/forms.py)将显式字段交给 Draft 校验。[theme](../src/optoeda/ui/theme.py)处理格式、图形和展示单位。首页光生电流预览复用 evaluate。样例与参数表单都不会启动模型。
+2. 每个 Streamlit 浏览器会话各自持有一个 [Desk](../src/optoeda/ui/service.py)。离线提交单独封存。中文提交前消费本次表单标识并检查 revision。活动对话复用当前 Session 和临时模型线程。互斥锁阻止重叠提交，另一把进程内锁串行处理使用标准输出重定向的实验适配器。带实机授权的请求在同机临时独占绑定回环端口 49721，不监听。此锁只协调使用相同机制的工作台，其他 CLI 或用户操作仍要单独核对。
+3. [archive](../src/optoeda/report/archive.py)区分未封存预览和只读核查。正式导出先用 record.replay 比对复算结果、事件链、明细和成功动作回执，再核对封存状态、补丁、事件顺序和版本。报告数值取自已保存的记录。草稿 fingerprint、器件库版本、固定解 snapshot_sha256 和封存链末端 seal_sha256 分别核对，不能互相替代。
+4. [bom](../src/optoeda/report/bom.py)以位号关联设计、预期、回读、原生网表和逐脚差异，区分物料与连接。[wave](../src/optoeda/report/wave.py)检查本版仿真的日志、波形和摘要，保留极值。[html](../src/optoeda/report/html.py)生成中文指标表、风险和可打印报告。没有实验时保留缺项和现有结果。
+5. [导出命令](../examples/delivery.py)和工作台共用 [delivery](../src/optoeda/report/delivery.py) 与 [privacy](../src/optoeda/report/privacy.py)。挑选结构化字段、过滤敏感内容，固定文件名构建压缩包。在独立临时目录回读文件，再次核查源记录后才改名为正式交付目录。文件摘要用于检查一致性，不能证明身份。见[使用说明](ui.md)、[物料规则](bom.md)和[报告格式](report.md)。
 
 ## 关键风险与处理
 
